@@ -69,7 +69,7 @@ const ALLOWED_EXCLUDES: Record<string, string> = {
   // 🧹 0.3.2 (Nov 1 2026): theme@0.3.7, animations@0.2.5 and icons@0.2.6 expired and were removed (empty again)
   // 🧹 0.3.3 (Nov 3 2026): icons@0.2.7 expired (2026-11-02T03:43Z) and was removed (empty again)
   // 🧹 0.4.2 (Nov 4 2026): theme@0.3.9 expired (2026-11-04T03:14Z) and was removed (empty again)
-  'ab-nextjs-hooks@0.1.9': '2026-11-23T00:30:22.769Z', // ⏰ TODO(remove after expiry): published 2026-11-22T00:30:22.769Z
+  // 🧹 after 0.8.0 (Dec 1 2026): hooks@0.1.9 expired (2026-11-23T00:30Z) and was removed (empty again)
 }
 
 // 📋 the list under `minimumReleaseAgeExclude:` (stops at the next top-level key)
