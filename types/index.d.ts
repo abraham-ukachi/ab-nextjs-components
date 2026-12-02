@@ -54,6 +54,11 @@ export { default as AbLinearProgress } from '../ab-linear-progress/index.tsx';
 export { default as AbButton } from '../ab-button/index.tsx';
 export { default as AbIconButton } from '../ab-icon-button/index.tsx';
 export { default as AbInput } from '../ab-input/index.tsx';
+// 🎚️ 0.8.1 (G13): AbSlider + its pure range / snap / key rules
+export { default as AbSlider } from '../ab-slider/index.tsx';
+export type { AbSliderProps } from '../ab-slider/index.tsx';
+export { resolveAbSliderRange, resolveAbSliderValue, getAbSliderFraction, getAbSliderPageStep, getAbSliderKeyValue } from '../ab-slider/helpers.ts';
+export type { AbSliderRange, AbSliderRangeInput, AbSliderKey } from '../ab-slider/helpers.ts';
 export { default as AbBalloon } from '../ab-balloon/index.tsx';
 export { default as AbAvatar } from '../ab-avatar/index.tsx';
 export { default as AbTab } from '../ab-tab/index.tsx';

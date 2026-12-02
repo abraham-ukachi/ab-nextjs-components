@@ -42,6 +42,8 @@ const componentFiles = [
   'ab-icon-button/index.tsx',
   'ab-carousel/index.tsx',
   'ab-carousel/helpers.ts',
+  'ab-slider/index.tsx', // 🎚️ 0.8.1
+  'ab-slider/helpers.ts',
   'ab-flow-diagram/index.tsx',
   'ab-locale-switcher/index.tsx',
   'ab-install-snippet/index.tsx',
@@ -122,11 +124,11 @@ describe('ab-nextjs-components package smoke', () => {
     expect(pkg.exports['./server/ab-logo']).toBe('./server/ab-logo/index.tsx')
   })
 
-  it('exports supportedComponents catalog (84 Done: 0.1.13 adds 7, 0.1.14 adds 7, 0.2.0 adds 5, 0.2.1 adds 3, 0.2.3 adds AbThemeModeProvider + AbPlaygroundScene, 404 gaps add AbErrorHero)', async () => {
+  it('exports supportedComponents catalog (85 Done: 0.8.1 adds AbSlider, 0.1.13 adds 7, 0.1.14 adds 7, 0.2.0 adds 5, 0.2.1 adds 3, 0.2.3 adds AbThemeModeProvider + AbPlaygroundScene, 404 gaps add AbErrorHero)', async () => {
     const mod = await import('../index')
-    expect(mod.supportedComponents).toHaveLength(84) // 🌗 0.2.3: + AbThemeModeProvider, + AbPlaygroundScene · 🚧 404 gaps: + AbErrorHero · 📄 0.3.4 MDX docs: + AbCallout, AbCodeBlock, AbContentTabs + Tab, AbDocPager · 🧪 0.6.0: + AbPreviewCode
+    expect(mod.supportedComponents).toHaveLength(85) // 🎚️ 0.8.1: + AbSlider · 🌗 0.2.3: + AbThemeModeProvider, + AbPlaygroundScene · 🚧 404 gaps: + AbErrorHero · 📄 0.3.4 MDX docs: + AbCallout, AbCodeBlock, AbContentTabs + Tab, AbDocPager · 🧪 0.6.0: + AbPreviewCode
     expect(mod.supportedComponents.every((item) => item.status === 'Done')).toBe(true)
-    expect(mod.supportedComponents.filter((item) => item.kind === 'client')).toHaveLength(52) // 🌗 0.2.3: + AbThemeModeProvider (client) · 🧪 0.6.0: AbDemoBox + AbDemoCode move to server-safe
+    expect(mod.supportedComponents.filter((item) => item.kind === 'client')).toHaveLength(53) // 🎚️ 0.8.1: + AbSlider (client) · 🌗 0.2.3: + AbThemeModeProvider (client) · 🧪 0.6.0: AbDemoBox + AbDemoCode move to server-safe
     expect(mod.supportedComponents.filter((item) => item.kind === 'server')).toHaveLength(32) // 🧪 0.6.0: + AbDemoBox, AbDemoCode, AbPreviewCode · 🎨 0.2.3: + AbPlaygroundScene · 🚧 404 gaps: + AbErrorHero · 📄 0.3.4: + AbCallout, AbCodeBlock, AbContentTabs + Tab, AbDocPager (server-safe ones)
   })
 
@@ -143,6 +145,7 @@ describe('ab-nextjs-components package smoke', () => {
       'ab-button/styles.module.css',
       'ab-icon-button/styles.module.css',
       'ab-carousel/styles.module.css',
+      'ab-slider/styles.module.css', // 🎚️ 0.8.1
       'ab-flow-diagram/styles.module.css',
       'ab-locale-switcher/styles.module.css',
       'ab-install-snippet/styles.module.css',
