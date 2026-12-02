@@ -119,12 +119,14 @@
 .abSearchTrigger[data-size='lg'][aria-disabled='true'] { opacity: 1; } /* 🚧 same look while coming soon */
 
 
-/* ===== 👆 0.8.0 touch audit (pointer: coarse): every other trigger gets an invisible ≥ 44×44 hit area =====
+/* ===== 👆 0.8.0 touch audit (any-pointer: coarse): every other trigger gets an invisible ≥ 44×44 hit area =====
+ * 💻 0.8.1: `any-pointer` (not `pointer`): a laptop with a touch screen has a FINE primary pointer, so `pointer: coarse` never
+ *    matched it, yet a finger is one of its pointers. Touch-only phones and tablets match both, so nothing changes there.
  * sm already has its 46px band above (and now a 44px min width). The rest stay as drawn but can be SMALLER than 44 on
  * touch: the md pill (40px tall), the tablet `variant="field"` (36px), AbAppBar's compact 40px icon button and its
  * 34px compact pill. A centred ::after of max(100%, 44px) each way covers them all without growing a target that is
  * already big enough (lg = 44px, a 300px field keeps its own width). No transitions, nothing painted. */
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
   .abSearchTrigger:not([data-size='sm']) { position: relative; } /* 📌 anchors the hit area */
   .abSearchTrigger:not([data-size='sm'])::after {
     content: ''; position: absolute; left: 50%; top: 50%; /* 🫥 an empty, centred box */

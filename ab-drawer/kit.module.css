@@ -157,6 +157,7 @@
 .input::-webkit-search-cancel-button { display: none; }
 .iconSm { flex: none; inline-size: 40px; block-size: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--ab-color-muted, #6b5b50); cursor: pointer; padding: 0; }
 .iconSm > svg { inline-size: 20px; block-size: 20px; }
+@media (any-pointer: coarse) { .iconSm { inline-size: 44px; block-size: 44px; } } /* 👆 0.8.1: the search clear / remove-recent buttons are 44×44 on touch AND touch laptops (40px with a mouse only) */
 @media (hover: hover) { .iconSm:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } } /* 🖱️ 0.2.1: no sticky tap-hover on touch */
 .iconSm:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: -2px; }
 .results { flex: 1 1 auto; min-block-size: 0; overflow: hidden auto; overscroll-behavior: contain; }

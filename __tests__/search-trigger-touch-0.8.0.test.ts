@@ -48,8 +48,8 @@ const src = readFileSync(join(__dirname, '..', 'ab-search-trigger', 'styles.modu
 const rule = (sel: string, from = 0): string => { const i = src.indexOf(`${sel} {`, from); expect(i, sel).toBeGreaterThanOrEqual(0); return src.slice(i, src.indexOf('}', i)) }
 // 🔢 a px value
 const px = (decls: string, prop: string) => Number(decls.match(new RegExp(`(?:^|[\\s;{])${prop}:\\s*(-?[\\d.]+)px`))?.[1])
-// 📱 the coarse-pointer block
-const coarse = src.indexOf('@media (pointer: coarse)')
+// 📱 the coarse-pointer block (0.8.1: any-pointer, so touch laptops are covered too)
+const coarse = src.indexOf('@media (any-pointer: coarse)')
 
 describe('👆 AbSearchTrigger touch audit (0.8.0)', () => {
   it('size="sm" keeps its 46px band AND is never narrower than 44px (short locales / no label)', () => {
@@ -58,7 +58,7 @@ describe('👆 AbSearchTrigger touch audit (0.8.0)', () => {
     expect(px(sm, 'min-width')).toBeGreaterThanOrEqual(44) // ↔️ horizontal reach
     expect(rule(".abSearchTrigger[data-size='sm']::after")).toMatch(/inset:\s*-6px 0/) // ↕️ 0.3.3 band kept
   })
-  it('under pointer: coarse, every non-sm trigger gets a centred ≥ 44×44 hit area', () => {
+  it('under any-pointer: coarse, every non-sm trigger gets a centred ≥ 44×44 hit area', () => {
     expect(coarse).toBeGreaterThan(0) // 📱 the block exists
     expect(rule(".abSearchTrigger:not([data-size='sm'])", coarse)).toContain('position: relative') // 📌
     const hit = rule(".abSearchTrigger:not([data-size='sm'])::after", coarse) // 🫥
