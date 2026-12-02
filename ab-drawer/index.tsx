@@ -389,7 +389,10 @@ const AbDrawer = (props: AbDrawerProps): ReactElement => {
   };
   const onGripMove = (e: ReactPointerEvent) => onDragMove(e);
   const onGripUp = (e: ReactPointerEvent) => onDragEnd(e);
-  const gripProps = { onPointerDown: onGripDown, onPointerMove: onGripMove, onPointerUp: onGripUp, onPointerCancel: onGripUp }; // 🖐️
+  // 🛑 0.8.1: pointercancel = the browser / OS took the touch (a system gesture, a palm, a pan): ABORT and spring back; never release,
+  //    because a cancel carries no real end position and could close the drawer by accident
+  const onGripCancel = () => { drag.current = null; setDragTransform(null); };
+  const gripProps = { onPointerDown: onGripDown, onPointerMove: onGripMove, onPointerUp: onGripUp, onPointerCancel: onGripCancel }; // 🖐️
 
   // ⎋ Escape closes (skips events an inner menu already handled); Tab stays inside (modal). Topmost drawer only
   const onKeyDown = useCallback((e: KeyboardEvent) => {
