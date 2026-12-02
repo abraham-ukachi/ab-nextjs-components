@@ -1,0 +1,167 @@
+/* 
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-nextjs-components
+* ~~~~~~~~~~~~ 
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions: 
+*  
+* The above copyright notice and this permission notice shall be included in all 
+* copies or substantial portions of the Software. 
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-nextjs-components
+* @name: AB Slider - Component Stylesheet (plain CSS, Tailwind-independent)
+* @file: ab-slider/styles.module.css
+* @type: CSS Module
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*/
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+/* ===== 🎚️ AB SLIDER (0.8.1) =====
+ * A styled native <input type="range"> (the browser owns pointer, touch and screen reader semantics).
+ * House rules baked in:
+ *  - 🚫 NO transitions or animations at all (so nothing to switch off for prefers-reduced-motion)
+ *  - 👆 the thumb's HIT AREA is 44×44 whenever ANY connected pointer is coarse (phones, tablets AND touch laptops),
+ *       while the drawn dot stays 20px: a transparent border around it carries the extra reach
+ *  - 🎨 AA colours from the theme tokens (≥ 3:1 for the thumb, the filled and the unfilled track), light AND dark
+ *  - 🌍 RTL: the native control flips by itself; only the filled part of the track needs to follow
+ *  - ♿ a visible focus ring, a disabled look, and a forced-colors (Windows high contrast) mapping
+ */
+
+/* 🧱 root: label row + the range */
+.abSlider {
+  --_dot: 20px; /* 🔵 the drawn thumb */
+  --_hit: 0px; /* 👆 extra reach around the dot (12px on touch → 44px box) */
+  --_track: 4px; /* ➖ track thickness */
+  --_thumb: calc(var(--_dot) + 2 * var(--_hit)); /* 📏 the thumb box = dot + both hit borders */
+  --_fill-color: var(--ab-slider-color, var(--ab-color-accent-text, #88603d)); /* 🟫 thumb ring + filled track (AA nudge bronze) */
+  --_rest-color: var(--ab-slider-track-color, color-mix(in srgb, var(--ab-color-muted, #6b5b50) 72%, var(--ab-color-card, #ffffff))); /* ⬜ unfilled track (≥ 3:1 on the card) */
+  --_ring: var(--ab-color-card, #ffffff); /* ⚪ the thumb's inside */
+  display: flex; /* 🧱 label row above, range below */
+  flex-direction: column; /* ↕️ */
+  gap: 4px; /* 🧱 */
+  box-sizing: border-box; /* 📦 */
+  inline-size: 100%; /* ↔️ fills its parent (set a width on the parent or `style`) */
+  min-inline-size: 0; /* 🔓 may shrink inside flex / grid */
+  color: var(--ab-color-text, #211a16); /* 🖋️ */
+}
+
+/* 👆 touch + hybrid: ANY coarse pointer (a laptop with a touch screen has a fine PRIMARY pointer, so `pointer: coarse` would miss it) */
+@media (any-pointer: coarse) {
+  .abSlider { --_hit: 12px; } /* 20px dot + 2 × 12px = a 44×44 thumb box */
+}
+
+/* 🏷️ label + value row (only rendered when showLabel / showValue) */
+.head {
+  display: flex; /* ↔️ */
+  align-items: baseline; /* 🔤 */
+  justify-content: space-between; /* ↔️ label start, value end (RTL-safe: flex follows `dir`) */
+  gap: 12px; /* 🧱 */
+  font: 600 14px/1.3 var(--ab-font-body, inherit); /* 🔤 */
+}
+.label { min-inline-size: 0; } /* 🔓 */
+.value { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--ab-color-muted, #6b5b50); font-weight: 500; } /* 🔢 steady digits, AA muted */
+
+/* 🙈 a label that is only for screen readers */
+.srOnly {
+  position: absolute; /* 📌 */
+  inline-size: 1px; /* 🔬 */
+  block-size: 1px; /* 🔬 */
+  margin: -1px; /* 🫥 */
+  padding: 0; /* 🧹 */
+  border: 0; /* 🧹 */
+  overflow: hidden; /* ✂️ */
+  clip-path: inset(50%); /* ✂️ */
+  white-space: nowrap; /* 📏 */
+}
+
+/* 🎚️ the native range */
+.input {
+  --_stop: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--ab-slider-fill, 0)); /* 🎯 where the thumb CENTRE sits (it travels between half a thumb in from each end) */
+  --_bg: linear-gradient(to right, var(--_fill-color) var(--_stop), var(--_rest-color) var(--_stop)); /* ➡️ LTR: fill from the left */
+  -webkit-appearance: none; /* 🧹 drop the native look (WebKit / Blink) */
+  appearance: none; /* 🧹 */
+  box-sizing: border-box; /* 📦 */
+  inline-size: 100%; /* ↔️ */
+  block-size: max(var(--_thumb), 24px); /* ↕️ ≥ 44px on touch, 24px with a mouse */
+  margin: 0; /* 🧹 */
+  padding: 0; /* 🧹 */
+  background: transparent; /* 🫥 the tracks paint themselves */
+  border-radius: 8px; /* 🔲 rounds the focus ring */
+  cursor: pointer; /* 🖱️ */
+  touch-action: pan-y; /* 👆 sideways drags move the thumb, vertical swipes still scroll the page */
+  -webkit-tap-highlight-color: transparent; /* 🫥 no grey flash on iOS / Android */
+}
+
+/* 🌍 RTL: the control runs right-to-left, so the filled part grows from the right (`:dir()` first, `[dir]` as the fallback) */
+.input:dir(rtl) { --_bg: linear-gradient(to left, var(--_fill-color) var(--_stop), var(--_rest-color) var(--_stop)); }
+:global([dir='rtl']) .input { --_bg: linear-gradient(to left, var(--_fill-color) var(--_stop), var(--_rest-color) var(--_stop)); }
+
+/* ➖ the track (WebKit / Blink, then Firefox: vendor selectors can't share one rule) */
+.input::-webkit-slider-runnable-track { block-size: var(--_track); border: 0; border-radius: 9999px; background: var(--_bg); }
+.input::-moz-range-track { block-size: var(--_track); border: 0; border-radius: 9999px; background: var(--_bg); }
+
+/* 🔵 the thumb: a 44px box on touch whose transparent border is the hit area; the visible dot is the padding box.
+ * A ring in the accent colour around a card-coloured centre reads on BOTH the filled and the unfilled track */
+.input::-webkit-slider-thumb {
+  -webkit-appearance: none; /* 🧹 */
+  appearance: none; /* 🧹 */
+  box-sizing: border-box; /* 📦 border counts inside the box */
+  inline-size: var(--_thumb); /* ↔️ 20px, or 44px on touch */
+  block-size: var(--_thumb); /* ↕️ */
+  margin-block-start: calc((var(--_track) - var(--_thumb)) / 2); /* 🎯 WebKit does not centre it on the track by itself */
+  border: var(--_hit) solid transparent; /* 👆 the invisible reach */
+  border-radius: 50%; /* ⚪ */
+  background: var(--_ring); /* ⚪ */
+  background-clip: padding-box; /* ✂️ paint only the dot, not the hit border */
+  box-shadow: inset 0 0 0 3px var(--_fill-color); /* 🟫 the ring (inside the dot) */
+}
+.input::-moz-range-thumb {
+  box-sizing: border-box; /* 📦 */
+  inline-size: var(--_thumb); /* ↔️ */
+  block-size: var(--_thumb); /* ↕️ */
+  border: var(--_hit) solid transparent; /* 👆 */
+  border-radius: 50%; /* ⚪ */
+  background: var(--_ring); /* ⚪ */
+  background-clip: padding-box; /* ✂️ */
+  box-shadow: inset 0 0 0 3px var(--_fill-color); /* 🟫 */
+}
+
+/* 🖱️ hover: a bolder ring, only where hover exists (never the only cue, no sticky tap-hover on touch) */
+@media (hover: hover) {
+  .input:not(:disabled):hover::-webkit-slider-thumb { box-shadow: inset 0 0 0 5px var(--_fill-color); }
+  .input:not(:disabled):hover::-moz-range-thumb { box-shadow: inset 0 0 0 5px var(--_fill-color); }
+}
+
+/* ♿ keyboard focus: a clear ring around the whole control (the mouse and touch don't trigger :focus-visible on a range) */
+.input:focus { outline: none; } /* 🧹 the visible ring comes from :focus-visible below */
+.input:focus-visible { outline: 2px solid var(--_fill-color); outline-offset: 2px; } /* 💍 */
+
+/* 🚧 disabled: dimmed, no pointer */
+.abSlider[data-disabled='true'] { opacity: 0.5; } /* 🌫️ */
+.input:disabled { cursor: not-allowed; } /* 🚫 */
+
+/* 🪟 forced colors (Windows high contrast): system colours only */
+@media (forced-colors: active) {
+  .abSlider { --_fill-color: Highlight; --_rest-color: GrayText; --_ring: Canvas; } /* 🎨 */
+  .abSlider[data-disabled='true'] { opacity: 1; --_fill-color: GrayText; } /* 🚧 */
+}

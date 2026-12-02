@@ -70,8 +70,8 @@
   outline: 2px solid var(--ab-color-accent, var(--ab-focus-ring, var(--ab-color-primary, #A67C52))); /* 💍 */
   outline-offset: 2px; /* ↔️ */
 }
-@media (pointer: coarse) {
-  .trigger { min-width: 44px; height: 44px; } /* 👆 mobile target */
+@media (any-pointer: coarse) {
+  .trigger { min-width: 44px; height: 44px; } /* 👆 mobile target; 💻 0.8.1: any-pointer also covers touch laptops (their primary pointer is fine) */
 }
 
 /* 📜 menu */

@@ -382,12 +382,17 @@ const AbDrawer = (props: AbDrawerProps): ReactElement => {
   //    (never called during render); the pointer is captured only once the press becomes a drag
   const onGripDown = (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
-    onDragStart(e, (e.currentTarget as Element).getAttribute('data-ab-grip') === 'body' ? 'body' : 'grip');
+    const from = (e.currentTarget as Element).getAttribute('data-ab-grip') === 'body' ? 'body' : 'grip'; // 🤏 which part was pressed
+    if (from === 'body' && e.pointerType === 'mouse') return; // 🖱️ 0.8.1: a mouse press in the content selects text; only a finger / pen drags the body (the grip + header still take a mouse)
+    onDragStart(e, from);
     if (drag.current) { drag.current.el = e.currentTarget as Element; drag.current.id = e.pointerId; } // 📌 for the capture
   };
   const onGripMove = (e: ReactPointerEvent) => onDragMove(e);
   const onGripUp = (e: ReactPointerEvent) => onDragEnd(e);
-  const gripProps = { onPointerDown: onGripDown, onPointerMove: onGripMove, onPointerUp: onGripUp, onPointerCancel: onGripUp }; // 🖐️
+  // 🛑 0.8.1: pointercancel = the browser / OS took the touch (a system gesture, a palm, a pan): ABORT and spring back; never release,
+  //    because a cancel carries no real end position and could close the drawer by accident
+  const onGripCancel = () => { drag.current = null; setDragTransform(null); };
+  const gripProps = { onPointerDown: onGripDown, onPointerMove: onGripMove, onPointerUp: onGripUp, onPointerCancel: onGripCancel }; // 🖐️
 
   // ⎋ Escape closes (skips events an inner menu already handled); Tab stays inside (modal). Topmost drawer only
   const onKeyDown = useCallback((e: KeyboardEvent) => {

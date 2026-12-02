@@ -56,6 +56,8 @@ const supportedComponents: Array<ComponentCatalogEntry> = [
   { name: 'AbButton', file: 'ab-button/index.tsx', kind: 'client', status: 'Done' },
   { name: 'AbIconButton', file: 'ab-icon-button/index.tsx', kind: 'client', status: 'Done' },
   { name: 'AbInput', file: 'ab-input/index.tsx', kind: 'client', status: 'Done' },
+  // 🎚️ 0.8.1 (G13): AbSlider, a native range with a 44px touch thumb (also at `ab-nextjs-components/ab-slider`)
+  { name: 'AbSlider', file: 'ab-slider/index.tsx', kind: 'client', status: 'Done' },
   { name: 'AbBalloon', file: 'ab-balloon/index.tsx', kind: 'client', status: 'Done' },
   { name: 'AbAvatar', file: 'ab-avatar/index.tsx', kind: 'client', status: 'Done' },
   { name: 'AbTab', file: 'ab-tab/index.tsx', kind: 'client', status: 'Done' },
@@ -165,6 +167,11 @@ export { default as AbLinearProgress } from './ab-linear-progress/index.tsx'
 export { default as AbButton } from './ab-button/index.tsx'
 export { default as AbIconButton } from './ab-icon-button/index.tsx'
 export { default as AbInput } from './ab-input/index.tsx'
+// 🎚️ 0.8.1 (G13): AbSlider + its pure range / snap / key rules
+export { default as AbSlider } from './ab-slider/index.tsx'
+export type { AbSliderProps } from './ab-slider/index.tsx'
+export { resolveAbSliderRange, resolveAbSliderValue, getAbSliderFraction, getAbSliderPageStep, getAbSliderKeyValue } from './ab-slider/helpers.ts'
+export type { AbSliderRange, AbSliderRangeInput, AbSliderKey } from './ab-slider/helpers.ts'
 export { default as AbBalloon } from './ab-balloon/index.tsx'
 export { default as AbAvatar } from './ab-avatar/index.tsx'
 export { default as AbTab } from './ab-tab/index.tsx'

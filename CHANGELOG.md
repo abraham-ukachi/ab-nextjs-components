@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.1](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.0...v0.8.1) (2026-12-02)
+
+### Features
+
+* 🎚️ **`AbSlider` (G13):** an accessible single-thumb range built on the native `<input type="range">` (`ab-nextjs-components/ab-slider`, also on the root barrel). Props: `label` (required, a real `<label>`, screen-reader only unless `showLabel`), `showLabel`, `showValue`, `value` / `defaultValue` / `onChange(value, event)` (controlled or uncontrolled; the value is clamped and snapped to the step), `min` (0), `max` (100), `step` (1), `pageStep`, `formatValue` (drives the visible value and `aria-valuetext`), `disabled`, `name`, `id`, `aria-describedby`, `className`, `style`, and a forwarded `ref`.
+* ⌨️ **Slider keys:** ←/→ and ↑/↓ move one step, Home / End jump to the ends, PageUp / PageDown jump by `pageStep` (default 10% of the range, in whole steps). ←/→ swap in right-to-left layouts; ↑/↓ never do. Ctrl, Alt and Meta shortcuts are left alone.
+* 👆 **Slider touch and looks:** a 44×44 thumb hit area whenever any pointer is coarse (the dot stays 20px), `touch-action: pan-y`, a `:focus-visible` ring, a disabled look, AA colours from the theme tokens in light and dark (≥ 3:1), Windows forced-colors support, and no CSS transitions.
+* 🧮 **Exports:** `AbSlider`, the type `AbSliderProps`, and the pure helpers `resolveAbSliderRange`, `resolveAbSliderValue`, `getAbSliderFraction`, `getAbSliderPageStep` and `getAbSliderKeyValue` (with the types `AbSliderRange`, `AbSliderRangeInput` and `AbSliderKey`) from the root and from `ab-nextjs-components/ab-slider/helpers`. New subpaths: `./ab-slider` and `./ab-slider/helpers`.
+
+### Bug Fixes
+
+* ♿ **Touch laptops (G60, part 2):** the 44px touch areas of `AbSearchTrigger`, `AbLocaleSwitcher` and the search drawer's clear / remove buttons (40px with a mouse) now follow `any-pointer: coarse` instead of `pointer: coarse`. A laptop with a touch screen has a fine primary pointer, so the old query never matched it. Phones and tablets are unchanged.
+* 🖱️ **`AbDrawer` mouse drags:** a mouse press in the content of a side drawer or snapping sheet no longer drags it, so selecting text can no longer close the drawer. Fingers and pens still drag it, and the grab handle and header still take a mouse.
+* 🛑 **`AbDrawer` pointercancel:** when the browser or OS takes over a touch mid-drag, the sheet now springs back instead of being released at a meaningless position (which could close it).
+* ✅ **`useAbEdgeSwipe` on touch laptops:** no code change, but the contract is now covered by tests (the mouse never edge-swipes, one finger opens exactly once, pens work, switching input types leaves no stale state).
+
 ## [0.8.0](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.7.1...v0.8.0) (2026-11-22)
 
 ### ⚠ BREAKING CHANGES

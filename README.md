@@ -116,6 +116,34 @@ Needs **`ab-nextjs-hooks@^0.1.9`** (`useAbHotkey`).
 * ↩️ **Hash guard:** choosing a `#hash` result closes the drawer **without** sending focus back to the opener, so the section that was just scrolled into view in `#main-content` stays put (`hashReturnFocus` opts back in). Escape and ✕ still return focus. Under it, `<AbDrawer restoreFocus>` takes `false` or a function that is read when the drawer closes. `hasAbHashTarget(href)` is exported.
 * 👆 **Touch audit:** under `pointer: coarse` every trigger has an invisible hit area of at least 44×44px: the 40px pill, the 36px tablet `variant="field"`, AbAppBar's compact 40px icon and 34px pill, and `size="sm"` (now at least 44px wide for short labels). Nothing changes visually.
 
+### Slider & touch laptops (0.8.1) 🎚️
+
+* 🎚️ **`<AbSlider>` (G13)** (`ab-nextjs-components/ab-slider`, also on the root barrel): a single-thumb range built on the native `<input type="range">`, so pointer, touch and screen readers come from the browser. The label is a real `<label>` (screen-reader only unless `showLabel`), and `aria-valuetext` always carries the shown value.
+  ```tsx
+  'use client'
+  import { AbSlider } from 'ab-nextjs-components'
+
+  // 🎛️ uncontrolled: the icon-weight slider (100 → 700 in steps of 100)
+  <AbSlider label="Weight" showLabel showValue min={100} max={700} step={100} defaultValue={200} onChange={(weight) => setWeight(weight)} />
+  // 🎚️ controlled, with words for the value
+  <AbSlider label="Volume" value={volume} onChange={setVolume} formatValue={(v) => `${v}%`} />
+  ```
+  | Prop | Type | Default | Notes |
+  |:-----|:-----|:--------|:------|
+  | `label` | `string` | required | the accessible name |
+  | `showLabel` / `showValue` | `boolean` | `false` | show the label / the formatted value above the track |
+  | `value` / `defaultValue` / `onChange` | `number` / `number` / `(value, event) => void` | `min` | controlled or uncontrolled; `value` is clamped and snapped, `onChange` gets a number |
+  | `min` / `max` / `step` | `number` | `0` / `100` / `1` | `max` below `min` becomes a one-value slider; a `step` of 0 or less becomes 1 |
+  | `pageStep` | `number` | 10% of the range | how far PageUp / PageDown jump (whole steps, at least one) |
+  | `formatValue` | `(value) => string` | the number | the visible value and `aria-valuetext` |
+  | `disabled`, `name`, `id`, `aria-describedby`, `className`, `style` | | | the input takes `ref` |
+  * ⌨️ **Keys:** ←/→ and ↑/↓ move one step, Home / End jump to the ends, PageUp / PageDown jump by `pageStep`. In right-to-left layouts ←/→ swap (the nearest `dir` wins); ↑/↓ never do. Shortcuts with Ctrl, Alt or Meta are left alone.
+  * 👆 **Touch:** the thumb is a 44×44 hit area whenever **any** connected pointer is coarse (the dot stays 20px), and `touch-action: pan-y` keeps vertical scrolling. A visible `:focus-visible` ring, a dimmed disabled state, AA colours from the theme tokens in light and dark, and Windows forced-colors support.
+  * 🚫 **No CSS transitions**, so nothing needs switching off for `prefers-reduced-motion`.
+  * 🧮 **Pure helpers** (`resolveAbSliderRange`, `resolveAbSliderValue`, `getAbSliderFraction`, `getAbSliderPageStep`, `getAbSliderKeyValue`) are exported from the root and from `ab-nextjs-components/ab-slider/helpers`.
+* 💻 **Touch laptops (G60, part 2):** a laptop with a touch screen has a *fine* primary pointer, so `pointer: coarse` never matched it. The 44px touch areas (`AbSearchTrigger`, `AbLocaleSwitcher`, the search drawer's clear and remove buttons) now use `any-pointer: coarse`. Phones and tablets are unchanged.
+* 🤏 **`<AbDrawer>` drags:** a **mouse** press in the content of a side drawer (or a snapping sheet) no longer drags it, so selecting text can't close it; a finger or a pen still does, and the grab handle and header still take a mouse. A `pointercancel` (the browser or OS took the touch) now springs the sheet back instead of being treated as a release.
+
 ### 404 gaps (unreleased) 🚧
 
 * **`<AbErrorHero>`** (`ab-nextjs-components/ab-error-hero`, also in the barrel): the 404 / error hero from the 404 mocks. A big gradient `code` (default `"404"`) over a faded dot grid, a tilted `badge` tile (default `<AbIcon name="link_off" />`, needs ab-nextjs-icons ^0.2.6 and `registerAbIcons({ link_off })`; pass `badge={null}` to hide it), the `title` (h1, the code is read once), `message`, an optional `hint` row and an `actions` slot. Server-safe, no motion.
@@ -240,6 +268,7 @@ A list of all the **client components** and their current status:
 | 27 | *`AbText`* | **ab-text/index.tsx** | Done |
 | 28 | *`AbProduct`* | **ab-product/index.tsx** | Done |
 | 29 | *`AbProductItem`* | **ab-product-item/index.tsx** | Done |
+| 30 | *`AbSlider`* | **ab-slider/index.tsx** | Done (0.8.1) |
 
 ## Server Components
 
