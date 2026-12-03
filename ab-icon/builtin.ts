@@ -62,6 +62,7 @@ import doubleRight from 'ab-nextjs-icons/ab-icons/icons/keyboard_double_arrow_ri
 import refresh from 'ab-nextjs-icons/ab-icons/icons/refresh'; // 🔄 0.6.0 AbPreviewCode reload
 import openInNew from 'ab-nextjs-icons/ab-icons/icons/open_in_new'; // ↗️ 0.6.0 AbPreviewCode open in a new tab
 import wifiOff from 'ab-nextjs-icons/ab-icons/icons/wifi_off'; // 📴 0.8.2 AbSearchDrawer offline panel (icons ≥ 0.3.1, G3)
+import history from 'ab-nextjs-icons/ab-icons/icons/history'; // 🕘 0.8.2 AbSearchDrawer recent-search rows (icons ≥ 0.3.1, G3)
 // 🧾 shape
 import type { AbIconSvgData } from './helpers';
 
@@ -92,4 +93,5 @@ export const AB_ICON_BUILTINS: Record<string, AbIconSvgData> = {
   refresh, // 🔄 0.6.0
   open_in_new: openInNew, // ↗️ 0.6.0
   wifi_off: wifiOff, // 📴 0.8.2 AbSearchDrawer offline
+  history, // 🕘 0.8.2 AbSearchDrawer recents
 };

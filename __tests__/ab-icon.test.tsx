@@ -133,3 +133,14 @@ describe('AbIcon builtin wifi_off 0.8.2', () => {
     expect(html).not.toContain('data-ab-icon-fallback') // 🚫
   })
 })
+
+// 🕘 0.8.2: history is a builtin so recent-search rows are a real SVG
+describe('AbIcon builtin history 0.8.2', () => {
+  it('is registered and renders an svg (no font fallback)', () => {
+    expect(AB_ICON_BUILTINS.history).toBeDefined() // 🗂️
+    const html = renderToStaticMarkup(<AbIcon name="history" />) // 🖼️
+    expect(html).toContain('<svg') // ✅
+    expect(html).toContain('data-icon="history"') // 🗂️
+    expect(html).not.toContain('data-ab-icon-fallback') // 🚫
+  })
+})
