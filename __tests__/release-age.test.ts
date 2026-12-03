@@ -52,12 +52,13 @@ const read = (rel: string) => readFileSync(join(root, rel), 'utf8')
  * ✅ 0.1.13: theme ^0.3.4, icons ^0.2.4 and hooks ^0.1.7 are on npm (2026-10-20).
  * ✅ 0.1.14: theme ^0.3.5 is on npm (2026-10-20T20:40:07Z, provenance).
  * ✅ 0.8.0: hooks ^0.1.9 is on npm (2026-11-22T00:30:22.769Z, provenance).
+ * ✅ 0.8.2: icons ^0.3.1 is on npm (2026-12-03T00:07:44.587Z, provenance).
  */
 const WANT: Record<string, string> = {
   'ab-nextjs-hooks': '^0.1.9', // ⌨️ 0.8.0: useAbHotkey (G10, D49)
   'ab-nextjs-theme': '^0.3.9',
   'ab-nextjs-animations': '^0.2.5',
-  'ab-nextjs-icons': '^0.2.7', // 🌗🅰️ 0.3.2: brightness_auto
+  'ab-nextjs-icons': '^0.3.1', // 🔣 0.8.2: wifi_off + history (G3)
 }
 
 /**
@@ -70,6 +71,7 @@ const ALLOWED_EXCLUDES: Record<string, string> = {
   // 🧹 0.3.3 (Nov 3 2026): icons@0.2.7 expired (2026-11-02T03:43Z) and was removed (empty again)
   // 🧹 0.4.2 (Nov 4 2026): theme@0.3.9 expired (2026-11-04T03:14Z) and was removed (empty again)
   // 🧹 after 0.8.0 (Dec 1 2026): hooks@0.1.9 expired (2026-11-23T00:30Z) and was removed (empty again)
+  'ab-nextjs-icons@0.3.1': '2026-12-04T00:07:44.587Z', // ⏰ TODO(remove after expiry): published 2026-12-03T00:07:44.587Z
 }
 
 // 📋 the list under `minimumReleaseAgeExclude:` (stops at the next top-level key)
