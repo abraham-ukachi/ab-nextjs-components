@@ -113,6 +113,10 @@ describe('AbSearchDrawer (drawers v2 §4) 🔎', () => {
     localStorage.setItem(AB_SEARCH_RECENT_KEY, JSON.stringify(['AbBottomDrawer', 'useTheme', 'dark mode tokens']))
     const { input } = await mount()
     expect(document.querySelector('[data-ab-part="search-results"]')!.textContent).toMatch(/Recent[\s\S]*AbBottomDrawer[\s\S]*useTheme[\s\S]*dark mode tokens/)
+    const hist = document.querySelectorAll('[data-ab-part="search-results"] [data-icon="history"]') // 🕘
+    expect(hist.length).toBe(3) // 🔣 one history glyph per recent row
+    expect(hist[0].querySelector('svg')).not.toBeNull() // ✅ builtin SVG (icons ≥ 0.3.1)
+    expect(hist[0].hasAttribute('data-ab-icon-fallback')).toBe(false) // 🚫 not the font ligature
     fireEvent.click(document.querySelector('button[aria-label="Remove useTheme"]')!)
     expect(JSON.parse(localStorage.getItem(AB_SEARCH_RECENT_KEY)!)).toEqual(['AbBottomDrawer', 'dark mode tokens'])
     fireEvent.click(Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'AbBottomDrawer')!)

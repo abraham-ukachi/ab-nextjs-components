@@ -13,3 +13,7 @@ minimumReleaseAgeStrict: true
 # 🧹 0.3.3 (Nov 3 2026): icons 0.2.7 is > 1 day old, so its exemption is gone and the list is empty again
 # 🧹 0.4.2 (Nov 4 2026): theme 0.3.9 is > 1 day old, so its exemption is gone and the list is empty again
 # 🧹 after 0.8.0 (Dec 1 2026): hooks 0.1.9 is > 1 day old, so its exemption is gone and the list is empty again
+# 🆕 0.8.2: fresh icons 0.3.1 (wifi_off + history), expires 24h after publish (see ALLOWED_EXCLUDES)
+minimumReleaseAgeExclude:
+  # TODO(remove after 2026-12-04T00:07:44Z): ab-nextjs-icons 0.3.1 published 2026-12-03T00:07:44Z
+  - ab-nextjs-icons@0.3.1

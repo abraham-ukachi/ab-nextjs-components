@@ -122,3 +122,25 @@ describe('AbIcon builtin brightness_auto 0.3.2', () => {
     expect(renderToStaticMarkup(<AbIcon name="brightness_auto" />)).toContain('<svg') // 🖼️
   })
 })
+
+// 📴 0.8.2: wifi_off is a builtin so the search-drawer offline panel is a real SVG
+describe('AbIcon builtin wifi_off 0.8.2', () => {
+  it('is registered and renders an svg (no font fallback)', () => {
+    expect(AB_ICON_BUILTINS.wifi_off).toBeDefined() // 🗂️
+    const html = renderToStaticMarkup(<AbIcon name="wifi_off" />) // 🖼️
+    expect(html).toContain('<svg') // ✅
+    expect(html).toContain('data-icon="wifi_off"') // 🗂️
+    expect(html).not.toContain('data-ab-icon-fallback') // 🚫
+  })
+})
+
+// 🕘 0.8.2: history is a builtin so recent-search rows are a real SVG
+describe('AbIcon builtin history 0.8.2', () => {
+  it('is registered and renders an svg (no font fallback)', () => {
+    expect(AB_ICON_BUILTINS.history).toBeDefined() // 🗂️
+    const html = renderToStaticMarkup(<AbIcon name="history" />) // 🖼️
+    expect(html).toContain('<svg') // ✅
+    expect(html).toContain('data-icon="history"') // 🗂️
+    expect(html).not.toContain('data-ab-icon-fallback') // 🚫
+  })
+})

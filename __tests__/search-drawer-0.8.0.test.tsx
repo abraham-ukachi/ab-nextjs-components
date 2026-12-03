@@ -127,6 +127,10 @@ describe('⏳ 0.8.0: loading (aria-busy), offline and error states', () => {
     await type(input, 'button'); await flush() // ⌨️
     const panel = document.querySelector('[data-ab-part="search-offline"]')! // 📴
     expect(panel.querySelector('b')!.textContent).toBe('Hors ligne') // 🏷️
+    const offlineIcon = panel.querySelector('[data-icon]')! // 🔣
+    expect(offlineIcon.getAttribute('data-icon')).toBe('wifi_off') // 📴 0.8.2: no longer the generic error glyph
+    expect(offlineIcon.querySelector('svg')).not.toBeNull() // ✅ a real builtin SVG (not the font fallback)
+    expect(offlineIcon.hasAttribute('data-ab-icon-fallback')).toBe(false) // 🚫
     expect(document.querySelector('[data-ab-part="search-empty"]')).toBeNull() // 🙅 not "No results"
     expect(live()).toBe('Hors ligne') // 📣
     expect(box().hasAttribute('aria-busy')).toBe(false) // ⏳ not busy
@@ -151,6 +155,8 @@ describe('⏳ 0.8.0: loading (aria-busy), offline and error states', () => {
     const { input } = await mount({ search: () => { throw new Error('boom') } }) // 🛑 sync throw
     await type(input, 'button'); await flush() // ⌨️
     expect(document.querySelector('[data-ab-part="search-error"] b')!.textContent).toBe('Search isn’t available right now') // 🛑
+    const errIcon = document.querySelector('[data-ab-part="search-error"] [data-icon]')! // 🔣
+    expect(errIcon.getAttribute('data-icon')).toBe('error') // 🛑 a failed search still uses error
     expect(document.querySelector('[data-ab-part="search-empty"]')).toBeNull() // 🙅
     expect(document.querySelectorAll('[role="option"]')).toHaveLength(0) // 🧯
   })

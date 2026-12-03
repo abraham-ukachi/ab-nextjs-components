@@ -144,6 +144,14 @@ Needs **`ab-nextjs-hooks@^0.1.9`** (`useAbHotkey`).
 * 💻 **Touch laptops (G60, part 2):** a laptop with a touch screen has a *fine* primary pointer, so `pointer: coarse` never matched it. The 44px touch areas (`AbSearchTrigger`, `AbLocaleSwitcher`, the search drawer's clear and remove buttons) now use `any-pointer: coarse`. Phones and tablets are unchanged.
 * 🤏 **`<AbDrawer>` drags:** a **mouse** press in the content of a side drawer (or a snapping sheet) no longer drags it, so selecting text can't close it; a finger or a pen still does, and the grab handle and header still take a mouse. A `pointercancel` (the browser or OS took the touch) now springs the sheet back instead of being treated as a release.
 
+### Icons (0.8.2) 🔣
+
+Needs **`ab-nextjs-icons@^0.3.1`**.
+
+* ⬆️ **Peer and dev range is `^0.3.1`** (was `^0.2.7`). The lockfile pins the exact `0.3.1` with a D33 release-age exemption until 2026-12-04T00:07:44.587Z (01:07:44 Europe/Paris).
+* 📴 **`<AbSearchDrawer>` offline panel** uses the `wifi_off` builtin instead of the generic `error` glyph. A failed search still uses `error`.
+* 🕘 **Recent-search rows** already used `history`; it is now a builtin too, so those rows render as SVG (they used to fall back to the Material Symbols ligature).
+
 ### 404 gaps (unreleased) 🚧
 
 * **`<AbErrorHero>`** (`ab-nextjs-components/ab-error-hero`, also in the barrel): the 404 / error hero from the 404 mocks. A big gradient `code` (default `"404"`) over a faded dot grid, a tilted `badge` tile (default `<AbIcon name="link_off" />`, needs ab-nextjs-icons ^0.2.6 and `registerAbIcons({ link_off })`; pass `badge={null}` to hide it), the `title` (h1, the code is read once), `message`, an optional `hint` row and an `actions` slot. Server-safe, no motion.
