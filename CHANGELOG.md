@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.2](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.1...v0.8.2) (2026-12-03)
+
+### Features
+
+* ⬆️ **Requires `ab-nextjs-icons@^0.3.1`** (peer and dev; was `^0.2.7`) for the G3 glyphs (`wifi_off`, `history`). Exact D33 `minimumReleaseAgeExclude` pin `ab-nextjs-icons@0.3.1` until 2026-12-04T00:07:44.587Z (publish + 24h). Every existing `ab-nextjs-icons` import still resolves under the 0.3.1 `exports` map.
+
+### Bug Fixes
+
+* 📴 **AbSearchDrawer offline panel** shows the `wifi_off` builtin instead of the generic `error` glyph. A failed search still uses `error`. Both are builtins, so they render as SVG with no font fallback.
+* 🕘 **Recent-search rows** already used `history`; it is now a builtin too, so those rows render as SVG (they used to fall back to the Material Symbols ligature).
+
 ## [0.8.1](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.0...v0.8.1) (2026-12-02)
 
 ### Features
