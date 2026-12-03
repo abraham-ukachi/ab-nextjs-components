@@ -335,7 +335,7 @@ const AbSearchDrawer = ({ open, onClose, search, suggest, onOpenResult, defaultQ
             </div>
             {failed && (
               <div className={kit.nores} data-ab-part={status === 'offline' ? 'search-offline' : 'search-error'} /* 📴 🛑 0.8.0 */>
-                <span className={kit.pkgIc} aria-hidden="true"><AbIcon name="error" size={28} /></span>
+                <span className={kit.pkgIc} aria-hidden="true"><AbIcon name={status === 'offline' ? 'wifi_off' : 'error'} size={28} /></span> {/* 📴 0.8.2: wifi_off now that icons ≥ 0.3.1 ships it (G3); 🛑 error stays for a failed search */}
                 <b>{status === 'offline' ? L.offlineTitle : L.errorTitle}</b>
                 <p>{status === 'offline' ? L.offlineHint : L.errorHint}</p>
                 <button type="button" className={clsx(kit.row, kit.didYouMean)} onClick={retry}><AbIcon name="refresh" size={20} />&nbsp;{L.retry}</button>
