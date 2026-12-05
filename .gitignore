@@ -53,3 +53,4 @@ next-env.d.ts
 
 # demo build output
 /demo/out
+/label-fixture

@@ -151,7 +151,7 @@ const AbInput = forwardRef<HTMLInputElement, AbInputProps>(function AbInput(prop
         {props.label}
       </label>
 
-      <div className={styles.row}>
+      <div className={clsx(styles.row, props.indicatorHidden && styles.noMargin)}>
         {props.hasIcon && props.icon ? (
           <AbIconButton
             icon={props.icon}

@@ -71,7 +71,8 @@ describe('all component motion comes from ab-nextjs-animations 🎬', () => {
   it('no CSS module declares its own transition / animation / @keyframes (AbSplash failsafe timers excepted; 0.2.3: the i18n locale cycle now comes from ab-nextjs-animations/locale-cycle)', () => {
     for (const f of files.filter((x) => x.endsWith('.module.css'))) {
       // 🧹 strip comments, then look for real declarations
-      const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '') // ✂️
+      // 🛟 0.8.3: `transition: none` is a RESET (it cancels the theme's `label { transition: all }`), not motion, so it is allowed
+      const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\btransition\s*:\s*none\s*;/g, '') // ✂️
       if (f === 'ab-splash/styles.module.css') {
         // ⏱️ only the two zero-length failsafe timers remain (they flip visibility / overflow, nothing moves)
         expect(css.match(/animation:[^;]*;/g)).toEqual(['animation: abSplashFailsafe 0s linear 1.2s forwards;', 'animation: abSplashUnlock 0s linear 1.2s forwards;']) // ✅
