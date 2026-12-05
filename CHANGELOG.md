@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.3](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.2...v0.8.3) (2026-12-05)
+
+### Bug Fixes
+
+* 🏷️ **`AbSlider` and `AbInput` labels stay in the flow next to `ab-nextjs-theme`.** The theme's `css/styles.css` gives every `label` `position: absolute; left: 0; top: 0; pointer-events: none`. Both components render a real `<label>` and never reset that, so `AbSlider`'s visible label (`showLabel`) escaped to the nearest positioned ancestor (it landed above the page title) and `AbInput`'s label sat on top of its placeholder. The fix is in the components, the theme is untouched: `.label` and `.abInputLabel` now set `position: static`, `inset: auto`, `transform: none` and `pointer-events: auto` (so a click on the label focuses its control again). A class selector beats the theme's bare `label` selector, and this was checked in headless Chrome with the theme loaded.
+* 🔼 **`AbInput` raised label** keeps its 0.125rem lift and its normal type size; the theme's `label[data-raised='true']` (18px lift, 12px text, 1.2px tracking) no longer applies to it.
+* 🙈 **`AbSlider` screen-reader-only label** stays absolute on purpose (a clipped 1px box) but now has explicit `inset: auto`, `transform: none` and `transition: none`, so the theme's `left: 0; top: 0` and its `transition: all` no longer touch it. `AbSlider` still has no CSS transitions (`transition: none` is a reset).
+* 🎯 **`AbInput` leading icon** is vertically centred on the field. The indicator bar's 0.75rem room moved from `.abInputField { margin-bottom }` onto `.row { padding-bottom }`, so the icon, the field and the trailing controls share one flex cross-axis and stay aligned. The field now has `margin-bottom: 0`, which also beats the theme's `input { margin-bottom: 8px }`. When the indicator is hidden, `.noMargin` on the row drops that padding.
+* 🔍 **Label audit:** `AbSlider` and `AbInput` are the only components that render a `<label>`. No other component renders a `<label>` (the theme toggle and settings drawer use `role="radio"` buttons, search and the drawers use buttons and spans), so none of them can leak. A new test fails if another `<label>` appears without being audited.
+
+### Notes
+
+* 🧱 **`AbInput` keeps the theme's `.input-wrapper` spacing** (`margin: 12px 0 24px`, and the larger bottom margin with `data-has-error` / `data-has-msg`). The wrapper deliberately carries that class, and its margin is outside the row, so it does not move the leading icon.
+* 🧹 **D33 pin:** the exact `minimumReleaseAgeExclude` pin `ab-nextjs-icons@0.3.1` (and its `ALLOWED_EXCLUDES` expiry) has been removed. It expired on 2026-12-04T00:07:44.587Z. The peer and dev range stays `^0.3.1`. The exclude list is empty again; `minimumReleaseAgeStrict` stays on.
+* 🧪 **Tests:** stylesheet tests (the label resets, the theme rule they survive, the label audit, the icon-row padding) and real-browser layout tests (headless Chrome, with the installed theme's `css/styles.css`, plus a no-theme pass for the icon). The icon test asserts the leading icon's centre is within 1px of the input's centre, with and without the theme. Skipped when no Chrome is found; set `AB_CHROME_BIN` to point at one. `scripts/build-label-fixture.mjs` builds the pages and can render any checkout via `--src`.
+
 ## [0.8.2](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.1...v0.8.2) (2026-12-03)
 
 ### Features
