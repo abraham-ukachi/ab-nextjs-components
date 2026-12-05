@@ -78,12 +78,27 @@
   gap: 12px; /* 🧱 */
   font: 600 14px/1.3 var(--ab-font-body, inherit); /* 🔤 */
 }
-.label { min-inline-size: 0; } /* 🔓 */
+/* 🏷️ 0.8.3: the visible label is a real <label>, and ab-nextjs-theme's css/styles.css gives EVERY `label`
+ *    `position: absolute; left: 0; top: 0; pointer-events: none; transition: all .2s`. A bare element selector
+ *    (0,0,1) loses to this class (0,1,0), so we reset it HERE (component level, theme untouched) and the label
+ *    lays out in the `.head` flex row again, instead of jumping to the nearest positioned ancestor 🛰️ */
+.label {
+  position: static; /* 📌 back in the flow (the theme made it absolute) */
+  inset: auto; /* 🧹 drop the theme's `left: 0; top: 0` */
+  transform: none; /* 🧹 no theme lift */
+  transition: none; /* 🚫 nothing animates (the slider has no transitions) */
+  pointer-events: auto; /* 👆 clicking the label must focus the range (the theme turned that off) */
+  user-select: auto; /* 🔤 the visible name can be selected, like any text */
+  min-inline-size: 0; /* 🔓 */
+}
 .value { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--ab-color-muted, #6b5b50); font-weight: 500; } /* 🔢 steady digits, AA muted */
 
-/* 🙈 a label that is only for screen readers */
+/* 🙈 a label that is only for screen readers (INTENDED to be absolute: a 1px clipped box) */
 .srOnly {
   position: absolute; /* 📌 */
+  inset: auto; /* 🎯 0.8.3: explicit offsets, so it stays at its in-flow spot (no theme `left: 0; top: 0` jump, no scroll jump on focus) */
+  transform: none; /* 🧹 */
+  transition: none; /* 🚫 */
   inline-size: 1px; /* 🔬 */
   block-size: 1px; /* 🔬 */
   margin: -1px; /* 🫥 */

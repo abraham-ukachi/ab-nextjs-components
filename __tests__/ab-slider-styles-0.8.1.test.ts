@@ -56,7 +56,7 @@ const px = (decls: string, prop: string): number => Number(decls.match(new RegEx
 
 describe('🎚️ AbSlider stylesheet', () => {
   it('has NO transitions or animations (house rule)', () => {
-    expect(src).not.toMatch(/\btransition\s*:|\banimation\s*:|@keyframes/) // 🚫
+    expect(src).not.toMatch(/\btransition\s*:(?!\s*none\b)|\banimation\s*:|@keyframes/) // 🚫 (`transition: none` is a RESET of the theme's label transition, not a transition: 0.8.3)
   })
   it('the touch thumb box is at least 44×44 (20px dot + 12px hit border each side)', () => {
     const base = rule('.abSlider') // 🧱

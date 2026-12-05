@@ -16,14 +16,27 @@
   height: auto;
 }
 
+/* 🏷️ 0.8.3: AbInput's label is a stacked, IN-FLOW label above the row. ab-nextjs-theme's css/styles.css gives every
+ *    `label` `position: absolute; left: 0; top: 0; pointer-events: none` (a floating-label design), which made
+ *    this one lift out of the flex column and sit ON TOP of the placeholder. This class (0,1,0) beats the bare
+ *    `label` selector (0,0,1), so we reset it here, at component level, theme untouched 🛟 */
 .abInputLabel {
+  position: static; /* 📌 back in the flex column, above the row (the theme made it absolute) */
+  inset: auto; /* 🧹 drop the theme's `left: 0; top: 0` */
+  transform: none; /* 🧹 no theme lift */
+  pointer-events: auto; /* 👆 clicking the label focuses the input (the theme turned that off) */
   display: block;
   margin-bottom: 0.25rem;
   font-size: 0.875rem;
 }
 
+/* 🔼 raised (has a value / forced): a hair up, same type. The theme's `label[data-raised='true']` (0,1,1) would
+ *    otherwise shrink it to 12px with 1.2px tracking and lift it 18px, so this (0,2,0) rule owns those too */
 .abInputLabel[data-raised='true'] {
   transform: translateY(-0.125rem);
+  font-size: 0.875rem; /* 🔤 same size as at rest */
+  line-height: normal; /* 🔤 */
+  letter-spacing: normal; /* 🔤 */
 }
 
 .row {
