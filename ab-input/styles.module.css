@@ -44,12 +44,18 @@
   flex-direction: row;
   align-items: center;
   position: relative;
+  /* 📏 0.8.3: the indicator bar's room used to be `.abInputField { margin-bottom: 0.75rem }`. Flex
+   *    aligns margin boxes, so that 12px sat the leading icon (and the clear / action / spinner) ~6px
+   *    below the text. The 0.75rem now lives as padding on the ROW: every sibling shares one cross-axis
+   *    box and stays centred, and the absolutely positioned indicator still sits at the bottom of that
+   *    padding 🎯 */
+  padding-bottom: 0.75rem;
 }
 
 .abInputField {
   flex: 1;
   min-width: 0;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0; /* 🧹 0.8.3: no field margin (it sat the icon low) AND it beats the theme's `input { margin-bottom: 8px }` */
   background: transparent;
   border: none;
   outline: none;
@@ -74,7 +80,8 @@
 }
 
 .noMargin {
-  margin-bottom: 0 !important;
+  padding-bottom: 0 !important; /* 🧹 0.8.3: on the row, drop the indicator room when the bar is hidden */
+  margin-bottom: 0 !important; /* 🛟 still zeros a field margin if this class is also on the input */
 }
 
 .abInputIcon,

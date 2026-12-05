@@ -65,7 +65,8 @@ const chrome = findChrome()
 
 // 📏 what the in-page probe reports for one <label>
 interface LabelRow { text: string; position: string; left: string; top: string; transform: string; pointerEvents: string; overlapsTitle: boolean; overlapsControl: boolean; aboveControl: boolean; x: number; y: number }
-interface Report { card: { x: number; y: number }; title: { top: number; bottom: number }; rows: LabelRow[] }
+interface IconAlign { inputCenterY: number; iconCenterY: number; deltaY: number; fieldMarginBottom: string; rowPaddingBottom: string }
+interface Report { card: { x: number; y: number }; title: { top: number; bottom: number }; rows: LabelRow[]; icon: IconAlign | null }
 
 // 🌐 headless Chrome flags shared by the DOM dump and the screenshot
 const flags = ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars']
@@ -78,13 +79,15 @@ const measure = (file: string): Report => {
 }
 
 describe.skipIf(!chrome)('🏷️ AbSlider + AbInput labels, with the theme css loaded, in real Chrome', () => {
-  // 📂 scratch folder + the built pages
+  // 📂 scratch folder + the built pages (themed, and a copy without the theme for the icon check)
   let dir = ''
   let pages: Record<'slider' | 'input' | 'control' | 'both', string>
+  let unthemed: typeof pages
   beforeAll(async () => {
     dir = mkdtempSync(join(tmpdir(), 'ab-label-fixture-')) // 📂
-    const { buildLabelFixture } = await import('../scripts/build-label-fixture.mjs') as { buildLabelFixture: (o: { out: string }) => Promise<typeof pages> } // 🏗️
-    pages = await buildLabelFixture({ out: dir }) // 📄
+    const { buildLabelFixture } = await import('../scripts/build-label-fixture.mjs') as { buildLabelFixture: (o: { out: string; theme?: boolean }) => Promise<typeof pages> } // 🏗️
+    pages = await buildLabelFixture({ out: join(dir, 'themed'), theme: true }) // 📄 + theme css
+    unthemed = await buildLabelFixture({ out: join(dir, 'unthemed'), theme: false }) // 📄 components only
   }, 60_000)
   afterAll(() => { if (dir) rmSync(dir, { recursive: true, force: true }) }) // 🧹
 
@@ -132,6 +135,14 @@ describe.skipIf(!chrome)('🏷️ AbSlider + AbInput labels, with the theme css 
       expect(row.overlapsControl, row.text).toBe(false) // 🚫
       expect(row.x, row.text).toBeGreaterThan(card.x) // ➡️ inside the card, not at its very corner
       expect(row.y, row.text).toBeGreaterThan(card.y) // ⬇️
+    }
+  }, 40_000)
+
+  it("AbInput's leading icon is centred on the field, with and without the theme (within 1px)", () => {
+    for (const [name, file] of [['with the theme', pages.input], ['without the theme', unthemed.input]] as const) {
+      const { icon } = measure(file) // 📏
+      expect(icon, name).toBeTruthy() // 🔣 the fixture renders a leading icon
+      expect(Math.abs((icon as IconAlign).deltaY), `${name} deltaY=${(icon as IconAlign).deltaY}`).toBeLessThanOrEqual(1) // 🎯
     }
   }, 40_000)
 

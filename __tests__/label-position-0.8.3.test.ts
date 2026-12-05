@@ -102,8 +102,13 @@ describe('⌨️ AbInput label', () => {
     expect(raised).toContain('font-size: 0.875rem') // 🔤 not the theme's 12px
     expect(raised).toContain('letter-spacing: normal') // 🔤 not the theme's 1.2px
   })
-  it('leaves the theme `.input-wrapper` spacing alone (the icon offset is the field margin, see CHANGELOG)', () => {
+  it('leaves the theme `.input-wrapper` spacing alone (the wrapper margin is outside the row)', () => {
     expect(input).not.toMatch(/input-wrapper/) // 🧱 no rule fights the theme's wrapper
+  })
+  it('the leading icon is centred: indicator room is padding on the row, the field has no bottom margin', () => {
+    expect(rule(input, '.row')).toContain('padding-bottom: 0.75rem') // 📏 room for the bar, shared by every sibling
+    expect(rule(input, '.abInputField')).toContain('margin-bottom: 0') // 🧹 no field margin (and beats the theme's 8px)
+    expect(rule(input, '.noMargin')).toContain('padding-bottom: 0') // 🧹 hidden indicator → no reserved room
   })
 })
 

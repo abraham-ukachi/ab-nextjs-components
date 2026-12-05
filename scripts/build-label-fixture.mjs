@@ -110,7 +110,18 @@ export async function buildLabelFixture({ src = root, out, theme = true } = {}) 
           overlapsControl: !!control && r.bottom > control.top && r.top < control.bottom && r.right > control.left && r.left < control.right,
           aboveControl: !!control && r.bottom <= control.top + 0.5 }
       })
-      document.querySelector('#ab-label-report').textContent = JSON.stringify({ card: { x: card.x, y: card.y }, title: { top: title.top, bottom: title.bottom }, rows })
+      // 🎯 0.8.3: when this page has an AbInput with a leading icon, also report how centred it is
+      const field = document.querySelector('.AbInput input')
+      const iconEl = document.querySelector('.AbInput .AbIconButton')
+      let icon = null
+      if (field && iconEl) {
+        const f = field.getBoundingClientRect(), i = iconEl.getBoundingClientRect()
+        icon = { inputCenterY: f.y + f.height / 2, iconCenterY: i.y + i.height / 2,
+          deltaY: (i.y + i.height / 2) - (f.y + f.height / 2),
+          fieldMarginBottom: getComputedStyle(field).marginBottom,
+          rowPaddingBottom: getComputedStyle(field.parentElement).paddingBottom }
+      }
+      document.querySelector('#ab-label-report').textContent = JSON.stringify({ card: { x: card.x, y: card.y }, title: { top: title.top, bottom: title.bottom }, rows, icon })
     })`
 
   // 📄 one page per case: a POSITIONED card (so a leaking label has somewhere to escape to), a heading above
