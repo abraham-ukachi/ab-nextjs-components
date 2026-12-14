@@ -56,12 +56,13 @@ import AbIcon from '../ab-icon';
 // 🔗 the app's link (AbLinkProvider: next/link, or a locale-aware one)
 import Link from '../ab-link';
 // 🎯 the same active rule as the laptop sidebar (0.5.0: shared helper, deepest match by default)
-import { getAbActiveHrefs, normalizeAbHref, type AbActiveMatch } from '../ab-sidebar/active';
+import { pickAbActiveItems, type AbActiveMatch } from '../ab-sidebar/active';
 // 🎨 the drawers v2 kit
 import kit from '../ab-drawer/kit.module.css';
 
 /** 🔗 one nav row */
 export interface AbNavDrawerItem {
+  id?: string; // 🆔 0.8.4: stable React key when two rows share an href (default: index + href)
   href: string; // 🔗
   label: string; // 🏷️
   icon?: string; // 🔣 an AbIcons name
@@ -106,9 +107,10 @@ const AbNavDrawer = ({ open, onClose, logo, version, onVersionClick, sections, a
   const L = { title: 'Site navigation', close: 'Close navigation', settings: 'Settings', version: 'Version', ...labels }; // 🌍
   const choose = (href: string) => (e: MouseEvent) => { if (e.defaultPrevented) return; onNavigate?.(href); onClose(); }; // 🔗 then close
   // 🥇 0.5.0: resolve the active href once, across sections + footer, so a parent never lights with its child
-  const activeSet = getAbActiveHrefs([...sections.flatMap((s) => s.items), ...footer], activeHref, { match: activeMatch, locales });
+  // 🥇 0.8.4: ONE item per active href (deepest, then first), so two rows sharing an href never both light
+  const activeSet = pickAbActiveItems<AbNavDrawerItem>([...sections.flatMap((s) => s.items), ...footer], activeHref, { match: activeMatch, locales });
   const row = (it: AbNavDrawerItem, cls: string) => {
-    const on = activeSet.has(normalizeAbHref(it.href)); // 🎯
+    const on = activeSet.has(it); // 🎯 by identity
     return (
       <Link href={it.href} className={cls} aria-current={on ? 'page' : undefined} onClick={choose(it.href)}>
         {it.icon && <AbIcon name={it.icon} filled={on} size={cls === kit.row ? 24 : 22} />}
@@ -137,7 +139,7 @@ const AbNavDrawer = ({ open, onClose, logo, version, onVersionClick, sections, a
             <div key={s.id} role="group" aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
               {s.label && <h3 id={`${id}-${s.id}`} className={kit.grp}>{s.label}</h3>}
               <ul className={kit.list} aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
-                {s.items.map((it) => <li key={it.href}>{row(it, kit.nv)}</li>)}
+                {s.items.map((it, i) => <li key={it.id ?? `${i}:${it.href}`}>{row(it, kit.nv)}</li>)}
               </ul>
             </div>
           ))}

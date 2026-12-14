@@ -33,6 +33,7 @@
 * Example usage:
 *   1+|> getAbActiveHrefs(['/docs', '/docs/x'], '/docs/x?tab=1#top') // → Set { '/docs/x' } (longest match only)
 *   2+|> getAbActiveHrefs(['/docs', '/docs/x'], '/docs/x', { match: 'prefix' }) // → Set { '/docs', '/docs/x' }
+*   3+|> pickAbActiveItems(tree, '/icons') // → Set { the ONE item that lights, even when two items share '/icons' } (0.8.4)
 */
 
 /*
@@ -95,8 +96,48 @@ export function getAbActiveHrefs(items: ReadonlyArray<AbActiveMatchable | string
     .map((it) => normalizeAbHref(it.href)); // 🧹
   if (match !== 'best') { hits.forEach((h) => out.add(h)); return out; } // 🌳 prefix / exact: all hits
   const longest = hits.reduce((a, h) => (h.length > a.length ? h : a), ''); // 🥇 the deepest match
-  if (longest) out.add(longest); // ✅ one href (two items sharing it both light, which is intended)
+  if (longest) out.add(longest); // ✅ one href (pickAbActiveItems then picks ONE item for it, 0.8.4)
   return out;
+}
+
+/**
+ * 🥇 0.8.4: the ITEMS that light up, at most ONE item per active href.
+ *
+ * `getAbActiveHrefs` answers "which href is current?", but two items can share an href (e.g. a top-level
+ * "Overview" and a nested "Icons" both pointing at `/icons`). Before 0.8.4 every item with that href lit up,
+ * so the page showed two filled rows. The rule is now, deterministically:
+ *
+ *  1. 🎯 resolve the active href(s) exactly like `getAbActiveHrefs` (`match`, per-item `exact`, `locales`);
+ *  2. 🌳 for each active href, the DEEPEST item that has it wins (a nested child is more specific than a
+ *     top-level shortcut to the same page);
+ *  3. ☝️ on a tie (same depth), the FIRST one in document order (depth-first, top to bottom) wins.
+ *
+ * With `match: 'prefix'` several different hrefs can be active (the documented opt-in), still one item each.
+ */
+export function pickAbActiveItems<T extends AbActiveMatchable & { items?: readonly T[] }>(
+  items: readonly T[],
+  current: string | undefined,
+  options: AbActiveMatchOptions = {},
+): Set<T> {
+  const picked = new Set<T>(); // 📦 the winners
+  // 🧭 every item with its depth, in document order
+  const walk = (list: readonly T[], depth: number): Array<{ item: T; depth: number }> =>
+    list.flatMap((item) => [{ item, depth }, ...(item.items?.length ? walk(item.items, depth + 1) : [])]); // 🔁 depth-first
+  const links = walk(items, 0);
+  // 🎯 1. which hrefs are active (same rule as before)
+  const hrefs = getAbActiveHrefs(links.map((l) => l.item), current, options);
+  // 🌳 2 + 3. one item per href: deepest first, then the first seen (strict `>` keeps the earlier one on a tie)
+  for (const href of hrefs) {
+    let best: { item: T; depth: number } | undefined; // 🥇
+    for (const l of links) if (normalizeAbHref(l.item.href) === href && (!best || l.depth > best.depth)) best = l;
+    if (best) picked.add(best.item); // ✅
+  }
+  return picked;
+}
+
+/** 🗂️ 0.8.4: does a group (or any group nested in it) contain one of the `active` items? */
+export function containsAbActiveItem<T extends { items?: readonly T[] }>(item: T, active: ReadonlySet<T>): boolean {
+  return !!item.items?.some((c) => active.has(c) || containsAbActiveItem(c, active)); // 🔁
 }
 
 /** 🌳 flatten nested items (`items` children) into one list, so a child can out-match its parent */

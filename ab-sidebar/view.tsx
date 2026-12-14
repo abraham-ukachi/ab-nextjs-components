@@ -47,7 +47,7 @@ import AbBalloon from '../ab-balloon';
 // 🎨 styles
 import styles from './styles.module.css';
 // 🎯 0.5.0: one active-matching rule for AbSidebar + AbNavDrawer (longest match by default)
-import { flattenAbNavItems, getAbActiveHrefs, matchAbHref, normalizeAbHref, type AbActiveMatch } from './active';
+import { matchAbHref, normalizeAbHref, pickAbActiveItems, type AbActiveMatch } from './active';
 
 /** 🔗 One sidebar destination (G40). `items` = one level of children, shown under the parent. */
 export interface AbSidebarItem {
@@ -120,10 +120,15 @@ export function isAbSidebarActive(href: string, activeHref?: string): boolean {
   return !!activeHref && matchAbHref(href, activeHref); // 🌳 query / hash / trailing slash tolerant since 0.5.0
 }
 
-/** 🎯 0.5.0: an `active(href)` checker for a whole sidebar, using `activeMatch` + each item's `exact` */
-export function createAbSidebarActive(groups: AbSidebarSection[], current: string | undefined, match?: AbActiveMatch): (href: string) => boolean {
-  const on = getAbActiveHrefs(groups.flatMap((g) => flattenAbNavItems(g.items)), current, { match }); // 🥇 resolved once per render
-  return (href) => on.has(normalizeAbHref(href)); // ✅
+/**
+ * 🎯 0.5.0: an `active(href)` checker for a whole sidebar, using `activeMatch` + each item's `exact`.
+ * 🥇 0.8.4: pass the `item` too and only ONE item lights per href (deepest, then first; see `pickAbActiveItems`),
+ *    so two items sharing an href no longer both fill. `active(href)` alone still answers "is this href current?".
+ */
+export function createAbSidebarActive(groups: AbSidebarSection[], current: string | undefined, match?: AbActiveMatch): (href: string, item?: AbSidebarItem) => boolean {
+  const picked = pickAbActiveItems(groups.flatMap((g) => g.items), current, { match }); // 🥇 resolved once per render
+  const hrefs = new Set([...picked].map((it) => normalizeAbHref(it.href))); // 🔗 the winners' hrefs
+  return (href, item) => (item ? picked.has(item) : hrefs.has(normalizeAbHref(href))); // ✅ identity when we know the item
 }
 
 /** 🗂️ sections, or the legacy links as one unlabelled section. */
@@ -136,7 +141,7 @@ export function toAbSidebarSections(sections?: AbSidebarSection[], links?: AbSid
 export function AbSidebarView({ props, Icon, active, toggle }: {
   props: AbSidebarBaseProps;
   Icon: AbSidebarIconComponent;
-  active: (href: string, legacyValue?: string) => boolean;
+  active: (href: string, legacyValue?: string, item?: AbSidebarItem) => boolean; // 🥇 0.8.4: `item` = one winner per href
   toggle?: ReactNode;
 }): ReactElement {
   const { className, id = 'ab-sidebar-list', sections, collapsed = false, header, labels, type = 'customer', links, brandHref = '/', brandLabel = 'abElements', density = 'comfortable', activeShape = 'pill', badgeVariant = 'chip' } = props;
@@ -147,7 +152,7 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
 
   // 🔗 one item (+ children)
   const renderItem = (item: AbSidebarItem, depth: number, small = false): ReactElement => {
-    const on = active(item.href, valueOf(item.href)); // 🎯
+    const on = active(item.href, valueOf(item.href), item); // 🎯 0.8.4: by identity, so a shared href lights once
     const text = item.labelText ?? (typeof item.label === 'string' ? item.label : undefined); // ♿ plain name
     const link = (
       <Link
