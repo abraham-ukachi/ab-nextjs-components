@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.4](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.3...v0.8.4) (2026-12-14)
+
+### ⚠ Behaviour change
+
+* 🗂️ **A sidebar or drawer item with `items` is now a collapsible group.** Its row is a toggle `<button>`, not a link, so its own `href` is no longer navigable from that row (it is still the group's id fallback). To keep a page for the group itself, add it as a child, for example an "Overview" item. On the collapsed icon rail a group still shows one icon link, unchanged.
+
+### Features
+
+* 🗂️ **Collapsible nav groups in `AbSidebar` (client and server) and `AbNavDrawer`.** The group row is a native `<button>` with `aria-expanded` and `aria-controls` (pointing at the subtree, an id from `useId`). Enter and Space toggle it. A collapsed subtree has `hidden`, so its links leave the tab order and the accessibility tree.
+* 🎛️ **Group props, on the item:** `expanded` + `onExpandedChange(expanded)` (controlled), `defaultExpanded` (uncontrolled), and `meta` (a trailing mono label such as `v0.3.x`). `AbNavDrawerItem` also gains `items` and an optional `id`.
+* 🌱 **Default state:** a group starts collapsed unless it contains the current page, and it opens when the route moves into it. A user toggle is remembered for the session in `sessionStorage` (`ab-nav-group:<id>`, keyed by the item `id`, else its `href`). It is read after hydration through `useSyncExternalStore`, so server markup never mismatches. A controlled `expanded` always wins.
+* 💪 **States (designer spec):** the parent of the current page is bold (650) with no fill, so the active child is the only tinted row on the page (background `#F7EDE4` / `#3A2A1C`, text and glyph in the theme's `--ab-color-accent-text` (`#88603D` / `#D8B085`), 650, `aria-current="page"`). A top-level active row keeps its tint. Rows get the spec hover colour (on devices that can hover) and a 2px focus-visible ring in the link colour, 2px offset.
+* 📏 **Dimensions (designer spec):** parent row 34px tall, 10px padding, 8px radius, 10px gap, Inter 14px, an 18px muted glyph, the meta in Roboto Mono 500 11.5px, then an `expand_more` chevron (16px, 4px after the meta) that turns −90° when collapsed, over 150ms, or instantly with `prefers-reduced-motion`. The subtree has a 1px divider guide line (margin `2px 0 4px 19px`, 8px padding). Child rows are 32px, 10px padding, 8px radius, 8px gap, Inter 13.5px, with a 16px glyph. In the drawer, parent and child rows are 44px, with 15px and 14.5px text.
+* 🧩 **`AbNavGroup`** (with `AbNavGroupProps`) is exported from the root and from `ab-nextjs-components/ab-sidebar`, for custom navs.
+* 🙈 **`AbInput` `hideLabel`:** hides the label visually with the clip pattern. It stays a real `<label for>`, so it is still the input's accessible name.
+
+### Bug Fixes
+
+* 🥇 **Only one nav item lights per href.** When several items share an href, only one is active: the deepest in the tree, then the first in document order. This is deterministic and applies to `AbSidebar` (client and server) and `AbNavDrawer`. Groups never light themselves. New helpers: `pickAbActiveItems(items, current, options)` and `containsAbActiveItem(item, activeSet)`.
+* 👀 **`AbInput` label is solid again.** The theme's `typography.css` fades every `label` to `--opacity-text-inactive` (0.68 light, 0.54 dark) and capitalises it. `.abInputLabel` now sets `opacity: 1` and the designer's type: Inter 600 13px / 1.4, solid muted (`--ab-color-muted`, `#6B5B50` / `#B5A597`), sentence case (`text-transform: none`), normal tracking, a 6px gap to the field, and no transition. An app can recolour it with `--ab-input-label-color`.
+* 🔼 **`AbInput` raised label no longer lifts.** `isLabelRaised` and `data-raised` stay (public API), but the raised label now looks the same as the resting one, because the spec has no floating label.
+
+### Notes
+
+* 🎨 **Colours (after designer review):** the link colour (active child text and glyph, focus ring) is the theme's `--ab-color-accent-text` token (`#88603D` light, `#D8B085` dark), with those values as fallback, instead of the mock's `#8B6340`. A resting child row uses the same colour as the flat rows beside it: `--ab-color-muted` in the compact sidebar, the inherited page colour in the comfortable sidebar, and `--ab-color-text` in the drawer. Tint and hover keep the spec values. Parent rows keep the spec text colour.
+* 🧪 **Tests:** unit tests (happy-dom) for the group contract, controlled and uncontrolled state, session memory, duplicate hrefs, the label over the theme, and `hideLabel`. Real-Chrome tests drive headless Chrome over the DevTools protocol with the installed theme, in light and dark. They cover the spec dimensions and colours, one tinted row, real Enter / Space / Tab presses, the focus ring, hover, reduced motion, the 390px drawer, label opacity, and the hidden label's name in Chrome's accessibility tree. New dev scripts (not published): `scripts/build-nav-fixture.mjs` and `scripts/cdp-chrome.mjs`.
+* 📦 **No dependency changes:** peers stay `ab-nextjs-icons@^0.3.1` and `ab-nextjs-theme@^0.3.9`.
+
 ## [0.8.3](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.2...v0.8.3) (2026-12-05)
 
 ### Bug Fixes
