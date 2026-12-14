@@ -41,7 +41,7 @@ import type { ReactElement } from 'react';
 // 🔣 server AbIcon (full AbIcons map; no JS shipped)
 import AbIcon from '../ab-icon';
 // 🖼️ shared view (same markup as the client twin)
-import { AbSidebarView, createAbSidebarActive, toAbSidebarSections, type AbSidebarBaseProps } from '../../ab-sidebar/view';
+import { AbSidebarView, createAbSidebarActive, toAbSidebarSections, type AbSidebarBaseProps, type AbSidebarItem } from '../../ab-sidebar/view';
 // 🌍 0.1.13: strip `/fr` from activeHref when `locales` is given (pure helper, server-safe)
 import { stripAbLocalePrefix } from '../../ab-link/locale';
 
@@ -55,7 +55,7 @@ export type AbSidebarProps = AbSidebarBaseProps;
 const AbSidebar = (props: AbSidebarProps): ReactElement => {
   const { page, activeHref } = props;
   const isOn = createAbSidebarActive(toAbSidebarSections(props.sections, props.links), activeHref && stripAbLocalePrefix(activeHref, props.locales), props.activeMatch); // 🥇 0.5.0: deepest match by default
-  const active = (href: string, value?: string) => (page ? page === value : isOn(href)); // 🎯
+  const active = (href: string, value?: string, item?: AbSidebarItem) => (page ? page === value : isOn(href, item)); // 🎯 0.8.4: one item per href
   return <AbSidebarView props={props} Icon={AbIcon} active={active} />;
 };
 

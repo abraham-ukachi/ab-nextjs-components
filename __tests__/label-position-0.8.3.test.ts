@@ -96,10 +96,10 @@ describe('⌨️ AbInput label', () => {
     for (const decl of resets) expect(label, decl).toContain(decl) // 🧹
     expect(label).toContain('display: block') // 🧱 unchanged
   })
-  it('the raised state keeps its tiny lift, and the same type, over the theme `label[data-raised]` (0,1,1)', () => {
+  it('the raised state looks like the resting label (0.8.4: no lift, same type) over the theme `label[data-raised]` (0,1,1)', () => {
     const raised = rule(input, ".abInputLabel[data-raised='true']") // (0,2,0) wins
-    expect(raised).toContain('transform: translateY(-0.125rem)') // 🔼 not the theme's -18px
-    expect(raised).toContain('font-size: 0.875rem') // 🔤 not the theme's 12px
+    expect(raised).toContain('transform: none') // 🔼 0.8.4: no lift at all (was a 2px hair), never the theme's -18px
+    expect(raised).toContain('font-size: 13px') // 🔤 0.8.4 spec size, not the theme's 12px
     expect(raised).toContain('letter-spacing: normal') // 🔤 not the theme's 1.2px
   })
   it('leaves the theme `.input-wrapper` spacing alone (the wrapper margin is outside the row)', () => {

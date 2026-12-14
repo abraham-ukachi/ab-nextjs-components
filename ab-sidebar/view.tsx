@@ -47,7 +47,11 @@ import AbBalloon from '../ab-balloon';
 // 🎨 styles
 import styles from './styles.module.css';
 // 🎯 0.5.0: one active-matching rule for AbSidebar + AbNavDrawer (longest match by default)
-import { flattenAbNavItems, getAbActiveHrefs, matchAbHref, normalizeAbHref, type AbActiveMatch } from './active';
+import { matchAbHref, normalizeAbHref, pickAbActiveItems, type AbActiveMatch } from './active';
+// 🗂️ 0.8.4: collapsible groups (client island; the server twin renders it too, closed unless it holds the page)
+import AbNavGroup from './group';
+// 🎨 0.8.4: the group + child row styles (designer spec)
+import groupStyles from './group.module.css';
 
 /** 🔗 One sidebar destination (G40). `items` = one level of children, shown under the parent. */
 export interface AbSidebarItem {
@@ -57,7 +61,11 @@ export interface AbSidebarItem {
   label: ReactNode; // 🏷️ 0.1.13: any node (#15), e.g. a mono package name
   labelText?: string; // ♿ plain-text name for the rail tooltip/aria-label when `label` isn't a string
   badge?: ReactNode; // 🔴 e.g. "New" or a count
-  items?: AbSidebarItem[]; // 🌳 children
+  items?: AbSidebarItem[]; // 🌳 children. 🗂️ 0.8.4: an item WITH children is a collapsible group: its row is a toggle <button> (not a link)
+  meta?: ReactNode; // 🏷️ 0.8.4: trailing mono meta on a group row, e.g. "v0.3.x"
+  expanded?: boolean; // 🎛️ 0.8.4 (groups): controlled open state
+  defaultExpanded?: boolean; // 🌱 0.8.4 (groups): uncontrolled start (default: open only when it contains the current page)
+  onExpandedChange?: (expanded: boolean) => void; // 🔔 0.8.4 (groups): every toggle (client twin only: functions can't cross the server boundary)
   exact?: boolean; // 🎯 0.5.0: true = active on its own href only (never as a parent); false = allow parent matching even under activeMatch="exact"
 }
 
@@ -120,10 +128,15 @@ export function isAbSidebarActive(href: string, activeHref?: string): boolean {
   return !!activeHref && matchAbHref(href, activeHref); // 🌳 query / hash / trailing slash tolerant since 0.5.0
 }
 
-/** 🎯 0.5.0: an `active(href)` checker for a whole sidebar, using `activeMatch` + each item's `exact` */
-export function createAbSidebarActive(groups: AbSidebarSection[], current: string | undefined, match?: AbActiveMatch): (href: string) => boolean {
-  const on = getAbActiveHrefs(groups.flatMap((g) => flattenAbNavItems(g.items)), current, { match }); // 🥇 resolved once per render
-  return (href) => on.has(normalizeAbHref(href)); // ✅
+/**
+ * 🎯 0.5.0: an `active(href)` checker for a whole sidebar, using `activeMatch` + each item's `exact`.
+ * 🥇 0.8.4: pass the `item` too and only ONE item lights per href (deepest, then first; see `pickAbActiveItems`),
+ *    so two items sharing an href no longer both fill. `active(href)` alone still answers "is this href current?".
+ */
+export function createAbSidebarActive(groups: AbSidebarSection[], current: string | undefined, match?: AbActiveMatch): (href: string, item?: AbSidebarItem) => boolean {
+  const picked = pickAbActiveItems(groups.flatMap((g) => g.items), current, { match }); // 🥇 resolved once per render
+  const hrefs = new Set([...picked].map((it) => normalizeAbHref(it.href))); // 🔗 the winners' hrefs
+  return (href, item) => (item ? picked.has(item) : hrefs.has(normalizeAbHref(href))); // ✅ identity when we know the item
 }
 
 /** 🗂️ sections, or the legacy links as one unlabelled section. */
@@ -136,7 +149,7 @@ export function toAbSidebarSections(sections?: AbSidebarSection[], links?: AbSid
 export function AbSidebarView({ props, Icon, active, toggle }: {
   props: AbSidebarBaseProps;
   Icon: AbSidebarIconComponent;
-  active: (href: string, legacyValue?: string) => boolean;
+  active: (href: string, legacyValue?: string, item?: AbSidebarItem) => boolean; // 🥇 0.8.4: `item` = one winner per href
   toggle?: ReactNode;
 }): ReactElement {
   const { className, id = 'ab-sidebar-list', sections, collapsed = false, header, labels, type = 'customer', links, brandHref = '/', brandLabel = 'abElements', density = 'comfortable', activeShape = 'pill', badgeVariant = 'chip' } = props;
@@ -145,9 +158,46 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
   // 🕰️ legacy value lookup (page === link.value)
   const valueOf = (href: string) => links?.find((l) => l.href === href)?.value;
 
+  // 🗂️ 0.8.4: does a group hold the current page (at any depth)?
+  const holdsActive = (item: AbSidebarItem): boolean => !!item.items?.some((c) => active(c.href, valueOf(c.href), c) || holdsActive(c));
+
+  // 🍃 0.8.4: a child row inside a group (designer spec: 32px, 16px glyph, the active one is the only tint)
+  const renderLeaf = (item: AbSidebarItem, depth: number): ReactElement => {
+    if (item.items?.length) return renderGroup(item, depth); // 🌳 a nested group
+    const on = active(item.href, valueOf(item.href), item); // 🎯
+    return (
+      <li key={item.id ?? item.href}>
+        <Link href={item.href} className={groupStyles.leaf} data-ab-part="item" data-active={on ? 'true' : 'false'} data-depth={depth} aria-current={on ? 'page' : undefined}>
+          {item.icon && <Icon name={item.icon} size={16} className={groupStyles.glyph} />}
+          <span className={styles.abSidebarLabel}>{item.label}</span>
+          {item.badge != null && <span className={styles.abSidebarBadge} data-ab-part="badge">{item.badge}</span>}
+        </Link>
+      </li>
+    );
+  };
+
+  // 🗂️ 0.8.4: a collapsible group (row = toggle button with aria-expanded / aria-controls)
+  const renderGroup = (item: AbSidebarItem, depth: number): ReactElement => (
+    <AbNavGroup
+      key={item.id ?? item.href}
+      groupKey={item.id ?? item.href} // 💾 the session key
+      label={item.label}
+      icon={item.icon ? <Icon name={item.icon} size={18} className={groupStyles.glyph} /> : undefined}
+      meta={item.meta}
+      containsActive={holdsActive(item)} // 💪 bold + open by default
+      expanded={item.expanded}
+      defaultExpanded={item.defaultExpanded}
+      onExpandedChange={item.onExpandedChange}
+    >
+      {(item.items ?? []).map((c) => renderLeaf(c, depth + 1))}
+    </AbNavGroup>
+  );
+
   // 🔗 one item (+ children)
   const renderItem = (item: AbSidebarItem, depth: number, small = false): ReactElement => {
-    const on = active(item.href, valueOf(item.href)); // 🎯
+    if (!collapsed && item.items?.length) return renderGroup(item, depth); // 🗂️ 0.8.4: groups (the rail keeps one icon link)
+    // 🎯 0.8.4: by identity, so a shared href lights once; on the rail a group's icon lights when it holds the page
+    const on = item.items?.length ? holdsActive(item) : active(item.href, valueOf(item.href), item);
     const text = item.labelText ?? (typeof item.label === 'string' ? item.label : undefined); // ♿ plain name
     const link = (
       <Link
@@ -157,7 +207,7 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
         data-active={on ? 'true' : 'false'}
         data-depth={depth}
         data-size={small ? 'sm' : undefined} // 📏 P8
-        aria-current={on ? 'page' : undefined} // ♿
+        aria-current={on && !item.items?.length ? 'page' : undefined} // ♿ 0.8.4: a rail group icon gets the tint, never aria-current (it isn't the page)
         aria-label={collapsed ? text : undefined} // ♿ rail: the label is visually hidden
       >
         {item.icon && <Icon name={item.icon} variant={on ? 'filled' : 'outlined'} size={compact ? (small ? 16 : 18) : 20} className={styles.abSidebarIcon} />}
@@ -169,9 +219,6 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
       <li key={item.id ?? item.href}>
         {/* 🎈 rail: a balloon names the icon on hover / focus */}
         {collapsed && depth === 0 ? <AbBalloon title={text ?? item.href} placement="end" strategy="fixed">{link}</AbBalloon> : link}
-        {!collapsed && item.items?.length ? (
-          <ul className={styles.abSidebarList} data-ab-part="children">{item.items.map((c) => renderItem(c, depth + 1))}</ul>
-        ) : null}
       </li>
     );
   };

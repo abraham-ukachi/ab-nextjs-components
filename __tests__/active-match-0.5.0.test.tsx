@@ -113,7 +113,10 @@ describe('🧭 AbSidebar activeMatch', () => {
     expect(current(renderToStaticMarkup(<ServerAbSidebar sections={sections} activeHref="/docs/x/" />))).toEqual(['/docs/x'])
   })
   it('activeMatch="prefix" keeps the old double highlight (opt-out)', () => {
-    expect(current(renderToStaticMarkup(<ServerAbSidebar sections={sections} activeHref="/docs/x" activeMatch="prefix" />))).toEqual(['/docs', '/docs/x'])
+    // 🗂️ 0.8.4: an item WITH children is a collapsible group (a toggle button, never a link), so the prefix
+    //    double highlight is shown on two sibling links instead of a parent + its nested child
+    const flat = [{ id: 'docs', items: [{ href: '/docs', label: 'Docs' }, { href: '/docs/x', label: 'X' }] }]
+    expect(current(renderToStaticMarkup(<ServerAbSidebar sections={flat} activeHref="/docs/x" activeMatch="prefix" />))).toEqual(['/docs', '/docs/x'])
   })
   it('activeMatch="exact" + an item `exact: false` override', () => {
     const s = [{ id: 's', items: [{ href: '/docs', label: 'Docs', exact: false }, { href: '/blog', label: 'Blog' }] }]

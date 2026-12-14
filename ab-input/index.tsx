@@ -37,7 +37,8 @@ export interface AbInputProps {
   style?: CSSProperties;
   hidden?: boolean;
   label: string;
-  isLabelRaised?: boolean;
+  isLabelRaised?: boolean; // 🔼 kept for compatibility: since 0.8.4 the raised label looks like the resting one
+  hideLabel?: boolean; // 🙈 0.8.4: visually hide the label; it stays the input's accessible name (<label for>)
   required?: boolean;
   capitalized?: boolean;
   autoresize?: boolean;
@@ -144,9 +145,10 @@ const AbInput = forwardRef<HTMLInputElement, AbInputProps>(function AbInput(prop
       style={props.style ?? {}}
     >
       <label
-        className={clsx('Label', styles.abInputLabel)}
-        htmlFor={props.id}
+        className={clsx('Label', styles.abInputLabel, props.hideLabel && styles.labelHidden)}
+        htmlFor={props.id} // ♿ always wired, hidden or not
         data-raised={(props.isLabelRaised || hasValue) ? 'true' : 'false'}
+        data-label-hidden={props.hideLabel ? 'true' : undefined} // 🙈 0.8.4 styling hook
       >
         {props.label}
       </label>
