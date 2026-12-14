@@ -120,9 +120,11 @@ export function pickAbActiveItems<T extends AbActiveMatchable & { items?: readon
   options: AbActiveMatchOptions = {},
 ): Set<T> {
   const picked = new Set<T>(); // 📦 the winners
-  // 🧭 every item with its depth, in document order
+  // 🧭 every LINK item with its depth, in document order. 🗂️ 0.8.4: an item with children is a collapsible
+  //    GROUP (a toggle button, not a link), so it never lights itself; its row turns bold instead when it
+  //    contains the winner (`containsAbActiveItem`). Give a group an "Overview" child for its own page.
   const walk = (list: readonly T[], depth: number): Array<{ item: T; depth: number }> =>
-    list.flatMap((item) => [{ item, depth }, ...(item.items?.length ? walk(item.items, depth + 1) : [])]); // 🔁 depth-first
+    list.flatMap((item) => (item.items?.length ? walk(item.items, depth + 1) : [{ item, depth }])); // 🔁 depth-first
   const links = walk(items, 0);
   // 🎯 1. which hrefs are active (same rule as before)
   const hrefs = getAbActiveHrefs(links.map((l) => l.item), current, options);

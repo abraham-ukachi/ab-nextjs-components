@@ -66,6 +66,8 @@ export { isAbSidebarActive, toAbSidebarSections, createAbSidebarActive } from '.
 export { getAbActiveHrefs, matchAbHref, normalizeAbHref, flattenAbNavItems, pickAbActiveItems, containsAbActiveItem } from './active';
 export type { AbActiveMatch, AbActiveMatchable, AbActiveMatchOptions } from './active';
 export { AbSidebarProfileButton, type AbSidebarProfileButtonProps } from './profile-button';
+// 🗂️ 0.8.4: the collapsible group (rendered for an item with `items`; exported for custom navs)
+export { AbNavGroup, type AbNavGroupProps } from './group';
 
 /** ⚙️ Client props: the shared ones + collapse control. */
 export interface AbSidebarProps extends AbSidebarBaseProps {

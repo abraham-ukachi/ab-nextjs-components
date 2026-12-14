@@ -59,6 +59,11 @@ import Link from '../ab-link';
 import { pickAbActiveItems, type AbActiveMatch } from '../ab-sidebar/active';
 // 🎨 the drawers v2 kit
 import kit from '../ab-drawer/kit.module.css';
+// 🗂️ 0.8.4: the shared collapsible group (same structure + states as AbSidebar, 44px rows here)
+import AbNavGroup from '../ab-sidebar/group';
+import groupStyles from '../ab-sidebar/group.module.css';
+// 🗂️ 0.8.4: does a group hold the winner?
+import { containsAbActiveItem } from '../ab-sidebar/active';
 
 /** 🔗 one nav row */
 export interface AbNavDrawerItem {
@@ -68,6 +73,12 @@ export interface AbNavDrawerItem {
   icon?: string; // 🔣 an AbIcons name
   meta?: string; // 🏷️ trailing mono text, e.g. a version
   exact?: boolean; // 🎯 0.5.0: true = active on its own href only; false = allow parent matching under activeMatch="exact"
+  // 🗂️ 0.8.4: children make this row a collapsible GROUP (a toggle <button> with aria-expanded / aria-controls,
+  //    not a link; `href` then only names it for the session memory when `id` is missing)
+  items?: readonly AbNavDrawerItem[];
+  expanded?: boolean; // 🎛️ 0.8.4 (groups): controlled open state
+  defaultExpanded?: boolean; // 🌱 0.8.4 (groups): uncontrolled start (default: open only when it holds the current page)
+  onExpandedChange?: (expanded: boolean) => void; // 🔔 0.8.4 (groups): every toggle
 }
 /** 🗂️ one group: an optional uppercase label (a heading for its list) + rows */
 export interface AbNavDrawerSection { id: string; label?: string; items: readonly AbNavDrawerItem[] }
@@ -119,6 +130,37 @@ const AbNavDrawer = ({ open, onClose, logo, version, onVersionClick, sections, a
       </Link>
     );
   };
+  // 🍃 0.8.4: a child row inside a group (44px, 14.5px, the active one is the only tint)
+  const leaf = (it: AbNavDrawerItem, i: number): ReactElement => {
+    if (it.items?.length) return group(it, i); // 🌳 a nested group
+    const on = activeSet.has(it); // 🎯
+    return (
+      <li key={it.id ?? `${i}:${it.href}`}>
+        <Link href={it.href} className={groupStyles.leaf} aria-current={on ? 'page' : undefined} onClick={choose(it.href)}>
+          {it.icon && <AbIcon name={it.icon} size={16} className={groupStyles.glyph} />}
+          <span>{it.label}</span>
+          {it.meta && <span className={groupStyles.meta}>{it.meta}</span>}
+        </Link>
+      </li>
+    );
+  };
+  // 🗂️ 0.8.4: a collapsible group (toggle button + hidden-when-closed subtree)
+  const group = (it: AbNavDrawerItem, i: number): ReactElement => (
+    <AbNavGroup
+      key={it.id ?? `${i}:${it.href}`}
+      variant="drawer" // 📏 44px rows
+      groupKey={it.id ?? it.href} // 💾 session key
+      label={it.label}
+      icon={it.icon ? <AbIcon name={it.icon} size={22} className={groupStyles.glyph} /> : undefined} // 🔣 22px, like the drawer's flat rows
+      meta={it.meta}
+      containsActive={containsAbActiveItem(it, activeSet)} // 💪 bold + open by default
+      expanded={it.expanded}
+      defaultExpanded={it.defaultExpanded}
+      onExpandedChange={it.onExpandedChange}
+    >
+      {it.items?.map((c, j) => leaf(c, j))}
+    </AbNavGroup>
+  );
   // 🏷️ a string version = the mock chip (mono, accent), optionally a button
   const chip = typeof version === 'string'
     ? (onVersionClick
@@ -139,7 +181,7 @@ const AbNavDrawer = ({ open, onClose, logo, version, onVersionClick, sections, a
             <div key={s.id} role="group" aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
               {s.label && <h3 id={`${id}-${s.id}`} className={kit.grp}>{s.label}</h3>}
               <ul className={kit.list} aria-labelledby={s.label ? `${id}-${s.id}` : undefined}>
-                {s.items.map((it, i) => <li key={it.id ?? `${i}:${it.href}`}>{row(it, kit.nv)}</li>)}
+                {s.items.map((it, i) => (it.items?.length ? group(it, i) : <li key={it.id ?? `${i}:${it.href}`}>{row(it, kit.nv)}</li>))}
               </ul>
             </div>
           ))}

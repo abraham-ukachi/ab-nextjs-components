@@ -73,6 +73,15 @@ describe('all component motion comes from ab-nextjs-animations 🎬', () => {
       // 🧹 strip comments, then look for real declarations
       // 🛟 0.8.3: `transition: none` is a RESET (it cancels the theme's `label { transition: all }`), not motion, so it is allowed
       const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\btransition\s*:\s*none\s*;/g, '') // ✂️
+      // 🎬 0.8.4: named exception: the nav group chevron turns in 150ms, ONLY inside (prefers-reduced-motion: no-preference)
+      if (f === 'ab-sidebar/group.module.css') {
+        expect(css.match(/(^|[;{\s])(transition|animation)(-[a-z-]+)?\s*:[^;]*;/gm)?.map((d) => d.trim())).toEqual(['transition: transform 150ms ease;']) // ☝️ just this one
+        const gate = css.indexOf('@media (prefers-reduced-motion: no-preference)') // 🛡️
+        expect(gate, 'the chevron transition is reduced-motion gated').toBeGreaterThan(-1)
+        expect(css.indexOf('transition:'), 'and lives inside that gate').toBeGreaterThan(gate)
+        expect(css).not.toContain('@keyframes') // 🚫
+        continue
+      }
       if (f === 'ab-splash/styles.module.css') {
         // ⏱️ only the two zero-length failsafe timers remain (they flip visibility / overflow, nothing moves)
         expect(css.match(/animation:[^;]*;/g)).toEqual(['animation: abSplashFailsafe 0s linear 1.2s forwards;', 'animation: abSplashUnlock 0s linear 1.2s forwards;']) // ✅

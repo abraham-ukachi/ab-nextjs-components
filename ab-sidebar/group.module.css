@@ -1,0 +1,160 @@
+/* 
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-nextjs-components
+* ~~~~~~~~~~~~ 
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions: 
+*  
+* The above copyright notice and this permission notice shall be included in all 
+* copies or substantial portions of the Software. 
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-nextjs-components
+* @name: AbNavGroup styles (0.8.4)
+* @file: ab-sidebar/group.module.css
+* @type: CSS module (shared by AbSidebar + AbNavDrawer)
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*/
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+/* 🗂️ 0.8.4: a collapsible nav group (designer spec, icons mocks `.nv.open` / `.tree` / `.leaf`).
+ *    Shared by AbSidebar (desktop rows) and AbNavDrawer (`data-variant='drawer'`, 44px rows).
+ *    🎨 Colours: theme tokens with the spec hex as fallback. 🧑‍🎨 Designer review (0.8.4):
+ *       - the link colour is the theme's --ab-color-accent-text (#88603D light, #D8B085 dark), NOT the mock's
+ *         #8B6340: active child text + glyph, and the focus ring
+ *       - a resting child row uses the SAME token as the flat rows beside it (see --_leaf), not the text colour
+ *       Tint and hover keep the spec values (the theme's tint / hover differ).
+ *       Every value can be overridden with an `--ab-nav-group-*` custom property. */
+
+/* 🎨 light (default) palette, scoped to the group */
+.abNavGroup {
+  --_text: var(--ab-nav-group-text, var(--ab-color-text, #211a16)); /* 🖋️ #211A16 */
+  --_muted: var(--ab-nav-group-muted, var(--ab-color-muted, #6b5b50)); /* 🖋️ #6B5B50 */
+  --_link: var(--ab-nav-group-link, var(--ab-color-accent-text, #88603d)); /* 🔗 active child text + glyph, focus ring */
+  --_leaf: var(--ab-nav-group-leaf, var(--ab-color-muted, #6b5b50)); /* 🍃 resting child: compact sidebar flat rows are muted */
+  --_tint: var(--ab-nav-group-tint, #f7ede4); /* 🎯 active child background (the ONLY tinted row) */
+  --_hover: var(--ab-nav-group-hover, rgba(92, 64, 48, 0.06)); /* 🖱️ any row */
+  --_div: var(--ab-nav-group-divider, rgba(92, 64, 48, 0.11)); /* ➖ the guide line */
+  list-style: none; /* 🚫 no bullet on the group's <li> */
+}
+/* 🌙 dark palette (same selector shape as the other modules: a `.dark` ancestor or [data-theme='dark']) */
+:global(:is(.dark, [data-theme='dark'])) .abNavGroup {
+  --_text: var(--ab-nav-group-text, var(--ab-color-text, #f4ece5)); /* 🖋️ #F4ECE5 */
+  --_muted: var(--ab-nav-group-muted, var(--ab-color-muted, #b5a597)); /* 🖋️ #B5A597 */
+  --_link: var(--ab-nav-group-link, var(--ab-color-accent-text, #d8b085)); /* 🔗 */
+  --_tint: var(--ab-nav-group-tint, #3a2a1c); /* 🎯 */
+  --_hover: var(--ab-nav-group-hover, rgba(255, 232, 210, 0.05)); /* 🖱️ */
+  --_div: var(--ab-nav-group-divider, rgba(255, 232, 210, 0.08)); /* ➖ */
+}
+
+/* 🔘 the parent row: a real <button> (aria-expanded + aria-controls), 34px, 10px padding, 8px radius, 10px gap */
+.row {
+  box-sizing: border-box; /* 📦 */
+  display: flex; /* 📐 */
+  align-items: center; /* ↕️ */
+  gap: 10px; /* ↔️ */
+  inline-size: 100%; /* ↔️ full row */
+  block-size: 34px; /* 📏 */
+  margin: 0; /* 🧹 */
+  padding: 0 10px; /* 📦 */
+  border: 0; /* 🧹 */
+  border-radius: 8px; /* 🔲 */
+  background: transparent; /* 🫥 NO fill, even when it contains the active page */
+  color: var(--_text); /* 🖋️ */
+  font: 400 14px/1.2 var(--ab-font-body, 'Inter', sans-serif); /* 🔤 Inter 14 */
+  text-align: start; /* ⬅️ */
+  cursor: pointer; /* 👆 */
+}
+/* 💪 the group that contains the active page: bold, text colour, still no background */
+.row[data-contains-active='true'] { font-weight: 650; } /* 🔤 */
+.glyph { flex: none; color: var(--_muted); } /* 🔣 18px muted glyph (size set on the icon) */
+.label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* ✂️ one line */
+/* 🏷️ optional trailing meta (e.g. "v0.3.x"): Roboto Mono 500 11.5px muted, pushed right */
+.meta {
+  flex: none; /* 📏 */
+  margin-inline-start: auto; /* ➡️ */
+  font: 500 11.5px/1 var(--ab-font-code, 'Roboto Mono', ui-monospace, monospace); /* ⌨️ */
+  color: var(--_muted); /* 🖋️ */
+}
+/* 🔽 the chevron: expand_more 16px muted; 0deg open, -90deg closed; 4px after the meta (10px gap − 6px) */
+.chevron { flex: none; color: var(--_muted); transform: none; } /* 🔽 open */
+.meta + .chevron { margin-inline-start: -6px; } /* ↔️ 4px gap to the meta */
+.row[aria-expanded='false'] .chevron { transform: rotate(-90deg); } /* ▶️ closed */
+/* 🎬 the ONE deliberate transition in this package's nav: 150ms ease, and only when motion is welcome
+ *    (`no-preference`), so prefers-reduced-motion gets none at all */
+@media (prefers-reduced-motion: no-preference) {
+  .chevron { transition: transform 150ms ease; } /* 🎬 */
+}
+
+/* 🌳 the subtree: margin 2px 0 4px 19px (the guide line sits under the centre of the parent's 18px glyph:
+ *    10px padding + 9px), a 1px divider line, 8px in */
+.tree {
+  display: block; /* 📐 rows stack with no gap (mock) */
+  margin: 2px 0 4px 19px; /* 📏 */
+  padding: 0 0 0 8px; /* 📦 */
+  border-inline-start: 1px solid var(--_div); /* ➖ */
+  list-style: none; /* 🚫 */
+}
+.tree[hidden] { display: none; } /* 🙈 collapsed: out of the tab order AND the a11y tree */
+.tree > li { list-style: none; } /* 🚫 */
+
+/* 🍃 a child row: 32px, 10px padding, 8px radius, 8px gap, Inter 13.5 in the flat-row colour, 16px muted glyph */
+.leaf {
+  box-sizing: border-box; /* 📦 */
+  display: flex; /* 📐 */
+  align-items: center; /* ↕️ */
+  gap: 8px; /* ↔️ */
+  block-size: 32px; /* 📏 */
+  padding: 0 10px; /* 📦 */
+  border-radius: 8px; /* 🔲 */
+  color: var(--_leaf); /* 🍃 same as the flat rows beside it (designer review) */
+  font: 400 13.5px/1.2 var(--ab-font-body, 'Inter', sans-serif); /* 🔤 */
+  text-decoration: none; /* 🚫 */
+}
+.leaf .glyph { color: var(--_muted); } /* 🔣 */
+/* 🎯 the active child: the only tinted row on the page */
+.leaf[aria-current='page'] { background: var(--_tint); color: var(--_link); font-weight: 650; } /* 🎯 */
+.leaf[aria-current='page'] .glyph { color: var(--_link); } /* 🔣 */
+
+/* 🖱️ hover on any row (pointer devices only, so a tap never leaves a sticky highlight) */
+@media (hover: hover) {
+  .row:hover { background: var(--_hover); } /* 🖱️ */
+  .leaf:not([aria-current='page']):hover { background: var(--_hover); } /* 🖱️ the active tint stays */
+}
+/* ♿ focus-visible: a 2px ring in the link colour, 2px out, following the 8px radius */
+.row:focus { outline: none; } /* 🎯 mouse focus: no ring */
+.leaf:focus { outline: none; } /* 🎯 */
+.row:focus-visible,
+.leaf:focus-visible { outline: 2px solid var(--_link); outline-offset: 2px; } /* ♿ */
+
+/* 🍃 resting child colour per host: the comfortable sidebar's flat rows inherit the page colour, the
+ *    drawer's flat rows (.nv) use --ab-color-text; only the compact sidebar's flat rows are muted */
+:global(.AbSidebar:not([data-density='compact'])) .abNavGroup { --_leaf: var(--ab-nav-group-leaf, inherit); } /* 🍃 */
+.abNavGroup[data-variant='drawer'] { --_leaf: var(--ab-nav-group-leaf, var(--_text)); } /* 🍃 */
+
+/* 📱 the mobile drawer (AbNavDrawer, 320px): same structure, 44px rows, 15px parent and 14.5px children */
+/*    🧭 the parent row also takes the drawer's own flat-row rhythm (12px padding, 12px gap, 22px glyph) so its
+*       icon and label line up with Home / Fonts / Theme above and below it; the guide line moves to 23px so it
+*       still drops from the glyph's centre (12 + 22 / 2), as the 19px does on the desktop (10 + 18 / 2). */
+.abNavGroup[data-variant='drawer'] .row { block-size: 44px; padding: 0 12px; gap: 12px; font-size: 15px; } /* 📏 */
+.abNavGroup[data-variant='drawer'] .tree { margin-inline-start: 23px; } /* 🌿 */
+.abNavGroup[data-variant='drawer'] .leaf { block-size: 44px; font-size: 14.5px; } /* 📏 */
