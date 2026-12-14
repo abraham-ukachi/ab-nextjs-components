@@ -21,22 +21,47 @@
  *    this one lift out of the flex column and sit ON TOP of the placeholder. This class (0,1,0) beats the bare
  *    `label` selector (0,0,1), so we reset it here, at component level, theme untouched 🛟 */
 .abInputLabel {
+  /* 🎨 0.8.4 (designer spec): the label colour, solid muted. The theme token matches the spec, so it leads;
+   *    the hex is the fallback without the theme. `--ab-input-label-color` lets an app override it. */
+  --_label: var(--ab-input-label-color, var(--ab-color-muted, #6b5b50));
   position: static; /* 📌 back in the flex column, above the row (the theme made it absolute) */
   inset: auto; /* 🧹 drop the theme's `left: 0; top: 0` */
   transform: none; /* 🧹 no theme lift */
+  transition: none; /* 🚫 0.8.4: no floating / animated label (the theme animates `all .2s`) */
   pointer-events: auto; /* 👆 clicking the label focuses the input (the theme turned that off) */
   display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.875rem;
+  margin: 0 0 6px; /* 📏 0.8.4: a 6px gap down to the field */
+  font: 600 13px/1.4 var(--ab-font-body, 'Inter', system-ui, sans-serif); /* 🔤 0.8.4: Inter 13px, 600, 1.4 */
+  letter-spacing: normal; /* 🔤 the theme adds 1.4px tracking to every label */
+  text-transform: none; /* 🔤 sentence case, as written (the theme forces `capitalize`) */
+  color: var(--_label); /* 🎨 muted */
+  opacity: 1; /* 👀 0.8.4: the theme's typography.css fades every label to --opacity-text-inactive (0.68 / 0.54) */
+}
+/* 🌙 dark: the spec's muted is #B5A597 (the theme token is the same value; this is only the no-theme fallback) */
+:global(:is(.dark, [data-theme='dark'])) .abInputLabel { --_label: var(--ab-input-label-color, var(--ab-color-muted, #b5a597)); }
+
+/* 🔼 raised (has a value / forced): 0.8.4 looks exactly like the resting label, because the spec has no floating
+ *    label. `isLabelRaised` and `data-raised` stay (public API, a styling hook). The theme's `label[data-raised='true']`
+ *    (0,1,1) would shrink it to 12px with 1.2px tracking and lift it 18px, so this (0,2,0) rule owns those too */
+.abInputLabel[data-raised='true'] {
+  transform: none; /* 🧹 no lift */
+  font-size: 13px; /* 🔤 same size as at rest */
+  line-height: 1.4; /* 🔤 */
+  letter-spacing: normal; /* 🔤 */
 }
 
-/* 🔼 raised (has a value / forced): a hair up, same type. The theme's `label[data-raised='true']` (0,1,1) would
- *    otherwise shrink it to 12px with 1.2px tracking and lift it 18px, so this (0,2,0) rule owns those too */
-.abInputLabel[data-raised='true'] {
-  transform: translateY(-0.125rem);
-  font-size: 0.875rem; /* 🔤 same size as at rest */
-  line-height: normal; /* 🔤 */
-  letter-spacing: normal; /* 🔤 */
+/* 🙈 0.8.4 `hideLabel`: visually hidden, still the input's accessible name (the <label for> stays wired). The
+ *    classic clip pattern; (0,2,0) beats `.abInputLabel` and the theme. */
+.abInputLabel.labelHidden {
+  position: absolute; /* 🛰️ out of the flow on purpose */
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%); /* ✂️ */
+  white-space: nowrap;
 }
 
 .row {

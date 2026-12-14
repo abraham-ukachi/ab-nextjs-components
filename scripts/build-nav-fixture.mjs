@@ -111,7 +111,7 @@ const ENTRY = `
     'input': () => (
       <div id="stage" style={{ width: 340, display: 'grid', gap: 24 }}>
         <AbInput id="email" name="email" label="Email address" placeholder="you@example.com" hasIcon icon="mail" value="" onChange={() => {}} />
-        <AbInput id="q" name="q" label="Search icons" placeholder="Search 300+ icons" hasIcon icon="search" value="" onChange={() => {}} />
+        <AbInput id="q" name="q" label="Search icons" hideLabel placeholder="Search 300+ icons" hasIcon icon="search" value="" onChange={() => {}} />
       </div>
     ),
   }
@@ -141,7 +141,7 @@ const PROBE = `
       leaves: [...(tree?.querySelectorAll('a') ?? [])].map((a) => ({ ...box(a), text: name(a), current: a.getAttribute('aria-current'), glyph: box(a.querySelector('svg, .AbIcon')) })),
       current: [...document.querySelectorAll('[aria-current="page"]')].map(name),
       tinted: [...document.querySelectorAll('a, button')].filter((el) => { const b = getComputedStyle(el).backgroundColor; return b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent' && el.closest('nav') }).map(name),
-      labels: [...document.querySelectorAll('.AbInput label')].map((l) => ({ ...box(l), text: l.textContent, htmlFor: l.htmlFor, clip: getComputedStyle(l).clipPath, field: (() => { const f = document.getElementById(l.htmlFor); return f && { labels: [...(f.labels ?? [])].map((x) => x.textContent), y: f.getBoundingClientRect().y } })() })),
+      labels: [...document.querySelectorAll('.AbInput label')].map((l) => ({ ...box(l), text: l.textContent, htmlFor: l.htmlFor, clip: getComputedStyle(l).clipPath, letterSpacing: getComputedStyle(l).letterSpacing, nextY: l.nextElementSibling?.getBoundingClientRect().y, field: (() => { const f = document.getElementById(l.htmlFor); return f && { labels: [...(f.labels ?? [])].map((x) => x.textContent), y: f.getBoundingClientRect().y } })() })),
       focus: document.activeElement && document.activeElement !== document.body ? { ...box(document.activeElement), text: name(document.activeElement), tag: document.activeElement.tagName, focusVisible: document.activeElement.matches(':focus-visible') } : null, // ⌨️ where Tab landed
       // 🎨 designer review: the flat rows beside the group (Fonts / Theme / Home), so a test can compare colours
       flat: [...document.querySelectorAll('nav a')].filter((a) => !a.closest('[data-ab-part="group"]')).map((a) => ({ text: name(a), color: getComputedStyle(a).color, current: a.getAttribute('aria-current') })),
