@@ -82,10 +82,10 @@
 .sheet [data-ab-part='drawer-header'] > :first-child { font-family: var(--ab-font-title, 'Mulish', inherit); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; line-height: 1.2; }
 .titleSm [data-ab-part='drawer-header'] > :first-child { font-size: 20px; }
 /* ✕ close: 44px, 8px radius, --muted, 24px glyph */
-.sheet [data-ab-part='drawer-close'] { inline-size: 44px; block-size: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--ab-color-muted, #6b5b50); }
+.sheet [data-ab-part='drawer-close'] { inline-size: 44px; block-size: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: var(--ab-color-muted, #6b5b50); } /* 🟢 0.8.5: a circle, like the side drawer close (was 8px) */
 @media (hover: hover) { .sheet [data-ab-part='drawer-close']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } } /* 🖱️ 0.2.1: no sticky tap-hover on touch */
 .sheet [data-ab-part='drawer-close']:focus { outline: none; }
-.sheet [data-ab-part='drawer-close']:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 2px; }
+.sheet [data-ab-part='drawer-close']:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 0; } /* ♿ 0.8.5: the ring hugs the 44×44 circle */
 /* 📜 body: 16px sides */
 .sheet [data-ab-part='drawer-body'] { padding: 0 16px; display: flex; flex-direction: column; }
 

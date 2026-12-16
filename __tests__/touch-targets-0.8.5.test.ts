@@ -197,3 +197,23 @@ describe('🔘 Sidebar collapse toggle: a ≥ 44×44 touch target under any-poin
     expect(pad).toMatch(/translate\(-50%,\s*-50%\)/)
   })
 })
+
+describe('✖️ Sheet drawer close (settings, search, nav, TOC): a 44×44 circle (0.8.5)', () => {
+  const kit = css('ab-drawer/kit.module.css') // 📖
+  const sel = ".sheet [data-ab-part='drawer-close']" // ✖️
+  it('is 44×44 with a circular radius, like the side drawer close', () => {
+    const c = rule(kit, sel)
+    expect(c).toMatch(/inline-size:\s*44px/)
+    expect(c).toMatch(/block-size:\s*44px/)
+    expect(c).toMatch(/border-radius:\s*9999px/)
+    expect(c).not.toMatch(/border-radius:\s*8px/)
+  })
+  it('the focus ring hugs the circle (outline-offset 0)', () => {
+    expect(rule(kit, `${sel}:focus-visible`)).toMatch(/outline-offset:\s*0;/) // ♿
+  })
+  it('the side drawer close is still a 44×44 circle with a hugging ring', () => {
+    const side = css('ab-drawer/styles.module.css') // 📖
+    expect(rule(side, '.abDrawerClose')).toMatch(/border-radius:\s*999px/)
+    expect(rule(side, '.abDrawerClose:focus-visible')).toMatch(/outline-offset:\s*0;/)
+  })
+})
