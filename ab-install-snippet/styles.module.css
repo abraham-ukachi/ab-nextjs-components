@@ -158,3 +158,46 @@
   .terminal .panel { padding: 12px 14px 13px; } /* 📱 */
   .terminal .prompt, .terminal .code { font-size: 13px; }
 }
+
+/* ===== 👆 0.8.5 (V3): touch targets under any-pointer: coarse; fine pointers keep the sizes above ===== */
+@media (any-pointer: coarse) {
+  /* 🗂️ the package-manager tabs become ≥ 44×44 targets that never squash … */
+  .tab,
+  .terminal .tab {
+    min-width: 44px; /* ↔️ */
+    min-height: 44px; /* ↕️ */
+    padding: 0 12px; /* 🧱 */
+    flex-shrink: 0; /* 🚫 squash */
+  }
+  /* … and the tab row scrolls sideways instead of wrapping or squashing the tabs */
+  .tabs {
+    flex-wrap: nowrap; /* 🚫 wrap */
+    overflow-x: auto; /* 📜 */
+    min-width: 0; /* 🔓 may shrink below its content, so it scrolls */
+    scrollbar-width: none; /* 🙈 no scrollbar chrome on the tab strip */
+  }
+  .tabs::-webkit-scrollbar { display: none; } /* 🙈 */
+  /* 💻 the terminal header stays one line, tabs and copy vertically centred */
+  .termHead {
+    flex-wrap: nowrap; /* 🚫 wrap */
+    align-items: center; /* ↕️ */
+  }
+  /* 📋 the copy button is a 44×44 target … */
+  .copy.copy,
+  .terminal .copy.copy {
+    box-sizing: border-box; /* 📦 */
+    width: 44px; /* ↔️ */
+    height: 44px; /* ↕️ */
+    padding: 0; /* 🧱 */
+    display: inline-flex; /* 📐 */
+    align-items: center; /* ↕️ */
+    justify-content: center; /* ↔️ */
+  }
+  /* … with a centred 20px glyph. The theme's `button.icon-button .icon { width/height: 100% }`
+   * stretches the glyph to the button's content box, so the size is set here explicitly */
+  .copy :global(.icon),
+  button.copy :global(.icon) {
+    width: 20px; /* 🔣 */
+    height: 20px; /* 🔣 */
+  }
+}

@@ -106,3 +106,44 @@ describe('🎚️ P3: the AbSlider input keeps a real hit box (0.8.5)', () => {
     expect(gap).toBeLessThanOrEqual(6)
   })
 })
+
+describe('📦 V3: the install snippet gets 44px touch targets under any-pointer: coarse (0.8.5)', () => {
+  const src = css('ab-install-snippet/styles.module.css') // 📖
+  const coarse = mediaBlocks(src, '(any-pointer: coarse)').join('\n') // 👆
+  it('fine pointers keep the original tab and copy sizes (nothing outside the coarse query)', () => {
+    expect(rule(src, '.tab')).toMatch(/min-height:\s*28px/) // 🖱️
+    expect(rule(src, '.tab')).not.toMatch(/min-width:\s*44px/)
+    expect(rulesOutsideMedia(src).some(([sel, d]) => /copy/.test(sel) && /width:\s*44px/.test(d))).toBe(false)
+  })
+  it('tabs are min 44×44, padding 0 12px, no shrink', () => {
+    const tab = coarse.match(/(^|\})\s*\.tab,\s*\.terminal \.tab\s*\{([^}]*)\}/)?.[2] ?? '' // 🔘
+    expect(tab).toMatch(/min-width:\s*44px/)
+    expect(tab).toMatch(/min-height:\s*44px/)
+    expect(tab).toMatch(/padding:\s*0 12px/)
+    expect(tab).toMatch(/flex-shrink:\s*0/)
+  })
+  it('the tab row scrolls sideways and does not wrap; the header stays one centred line', () => {
+    const row = coarse.match(/(^|\})\s*\.tabs\s*\{([^}]*)\}/)?.[2] ?? '' // 🗂️
+    expect(row).toMatch(/overflow-x:\s*auto/)
+    expect(row).toMatch(/flex-wrap:\s*nowrap/)
+    const head = coarse.match(/\.termHead\s*\{([^}]*)\}/)?.[1] ?? '' // 💻
+    expect(head).toMatch(/align-items:\s*center/)
+    expect(head).toMatch(/flex-wrap:\s*nowrap/)
+  })
+  it('the copy button is 44×44 with no padding, and its glyph is a centred 20px (18-20)', () => {
+    const copy = coarse.match(/\.terminal \.copy\.copy\s*\{([^}]*)\}/)?.[1] ?? '' // 📋 beats `.terminal .copy.copy` padding
+    expect(copy).toMatch(/width:\s*44px/)
+    expect(copy).toMatch(/height:\s*44px/)
+    expect(copy).toMatch(/padding:\s*0;/)
+    expect(copy).toMatch(/align-items:\s*center/)
+    expect(copy).toMatch(/justify-content:\s*center/)
+    const icon = coarse.match(/button\.copy :global\(\.icon\)\s*\{([^}]*)\}/)?.[1] ?? '' // 🔣 global class, beats the theme
+    const size = Number.parseFloat(icon.match(/width:\s*([\d.]+)px/)?.[1] ?? 'NaN')
+    expect(size).toBeGreaterThanOrEqual(18)
+    expect(size).toBeLessThanOrEqual(20)
+    expect(icon).toMatch(new RegExp(`height:\\s*${size}px`))
+  })
+  it('no width-based media query is used for the touch sizing', () => {
+    expect(strip(src)).not.toMatch(/max-width:\s*767px\)\s*\{[^}]*44px/) // 👆
+  })
+})
