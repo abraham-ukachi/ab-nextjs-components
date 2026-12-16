@@ -98,8 +98,12 @@
 .abDrawerTitle { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.125rem; font-weight: 600; } /* 🏷️ */
 .abDrawerClose {
   flex: none; /* 📐 */
-  inline-size: 40px; /* 📏 */
-  block-size: 40px; /* 📏 */
+  display: inline-flex; /* 📐 0.8.5 (V4): centres the glyph */
+  align-items: center; /* ↕️ */
+  justify-content: center; /* ↔️ */
+  padding: 0; /* 🧱 */
+  inline-size: 44px; /* 📏 0.8.5 (V4): a 44×44 painted circle (was 40×40) */
+  block-size: 44px; /* 📏 */
   border: 0; /* 🧹 */
   border-radius: 999px; /* 🟢 */
   background: transparent; /* 🎨 */
@@ -108,7 +112,10 @@
   cursor: pointer; /* 🖱️ */
 }
 .abDrawerClose:hover { background: var(--ab-color-surface-container-high, rgb(0 0 0 / 0.06)); } /* 🖱️ */
-.abDrawerClose:focus-visible { outline: var(--ab-focus-ring-width, 2px) solid var(--ab-color-accent, var(--ab-color-primary, #8f4c38)); outline-offset: 2px; } /* ♿ */
+.abDrawerClose:focus-visible { outline: var(--ab-focus-ring-width, 2px) solid var(--ab-color-accent, var(--ab-color-primary, #8f4c38)); outline-offset: 0; } /* ♿ 0.8.5 (V4): the ring hugs the 44×44 circle */
+/* ✖️ 0.8.5 (V4): the `close` glyph is 20px, centred (presets pass it at 24px) */
+.abDrawerClose > :global(.AbIcon) { inline-size: 20px; block-size: 20px; font-size: 20px; }
+.abDrawerClose > span[aria-hidden='true'] { font-size: 18px; line-height: 1; } /* ✖️ the default text ✕ fallback, same visual size */
 .abDrawerBody { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 20px 16px; } /* 📜 its own scroller */
 .abDrawerFooter { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; } /* 🔚 */
 

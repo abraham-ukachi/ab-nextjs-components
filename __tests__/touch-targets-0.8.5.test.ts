@@ -147,3 +147,32 @@ describe('📦 V3: the install snippet gets 44px touch targets under any-pointer
     expect(strip(src)).not.toMatch(/max-width:\s*767px\)\s*\{[^}]*44px/) // 👆
   })
 })
+
+describe('✖️ V4: the drawer close button is a 44×44 circle with a 20px close glyph (0.8.5)', () => {
+  const src = css('ab-drawer/styles.module.css') // 📖
+  const tsx = readFileSync(join(__dirname, '..', 'ab-drawer/index.tsx'), 'utf8') // 📖
+  it('the button is a 44×44 painted circle that centres its glyph', () => {
+    const b = rule(src, '.abDrawerClose') // 🟢
+    expect(b).toMatch(/inline-size:\s*44px/)
+    expect(b).toMatch(/block-size:\s*44px/)
+    expect(b).toMatch(/border-radius:\s*999px/)
+    expect(b).toMatch(/display:\s*inline-flex/)
+    expect(b).toMatch(/align-items:\s*center/)
+    expect(b).toMatch(/justify-content:\s*center/)
+    expect(b).not.toMatch(/margin/) // ↔️ the right edge stays on the 8px header padding, no nudge needed
+  })
+  it('the focus ring hugs the 44×44 bounding box', () => {
+    expect(rule(src, '.abDrawerClose:focus-visible')).toMatch(/outline-offset:\s*0;/) // ♿
+  })
+  it('the default glyph is the `close` AbIcon, not the text ✕', () => {
+    expect(tsx).toMatch(/closeIcon \?\? <AbIcon name="close" size=\{20\} \/>/) // ✖️
+    expect(tsx).not.toMatch(/>✕</) // 🚫 no text ✕ rendered
+  })
+  it('any `close` icon inside (presets pass 24px) is drawn at 20px (20-22)', () => {
+    const g = rule(src, ".abDrawerClose > :global(.AbIcon)") // 🔣
+    const size = Number.parseFloat(g.match(/inline-size:\s*([\d.]+)px/)?.[1] ?? 'NaN')
+    expect(size).toBeGreaterThanOrEqual(20)
+    expect(size).toBeLessThanOrEqual(22)
+    expect(g).toMatch(new RegExp(`block-size:\\s*${size}px`))
+  })
+})
