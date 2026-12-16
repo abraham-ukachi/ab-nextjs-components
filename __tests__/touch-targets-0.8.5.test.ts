@@ -1,0 +1,108 @@
+/* 
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-nextjs-components
+* ~~~~~~~~~~~~ 
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions: 
+*  
+* The above copyright notice and this permission notice shall be included in all 
+* copies or substantial portions of the Software. 
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-nextjs-components
+* @name: Touch and Drawer Targets Tests (0.8.5, P3 / V3 / V4)
+* @file: __tests__/touch-targets-0.8.5.test.ts
+* @type: Vitest — P3 slider hit box, V3 install snippet coarse tabs + copy, V4 drawer close button
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*/
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+// 🧪 vitest
+import { describe, expect, it } from 'vitest'
+// 📁 the CSS modules are read as text (happy-dom has no layout; pixels are measured in the .visual test)
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const css = (p: string): string => readFileSync(join(__dirname, '..', p), 'utf8') // 📖
+const strip = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '') // 🧹 comments out
+// ✂️ the declarations of the rule whose selector list is exactly `sel`
+const rule = (src: string, sel: string): string => {
+  const re = new RegExp(`(^|[}\\n])\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{`)
+  const m = strip(src).match(re)
+  expect(m, sel).toBeTruthy()
+  const i = (m as RegExpMatchArray).index as number + (m as RegExpMatchArray)[0].length
+  return strip(src).slice(i, strip(src).indexOf('}', i))
+}
+// 📦 the body of every `@media <query>` block (brace-matched)
+const mediaBlocks = (src: string, query: string): string[] => {
+  const s = strip(src); const out: string[] = []; let from = 0
+  for (;;) {
+    const at = s.indexOf(`@media ${query}`, from); if (at < 0) break
+    const open = s.indexOf('{', at); let depth = 1, i = open + 1
+    while (depth && i < s.length) { if (s[i] === '{') depth++; if (s[i] === '}') depth--; i++ }
+    out.push(s.slice(open + 1, i - 1)); from = i
+  }
+  return out
+}
+// 🖱️ every style rule OUTSIDE any @media, as [selector, declarations]; and inside a given media
+const rulesOutsideMedia = (src: string): [string, string][] => {
+  let s = strip(src)
+  // drop media blocks
+  for (;;) {
+    const at = s.search(/@media[^{]*\{/); if (at < 0) break
+    const open = s.indexOf('{', at); let depth = 1, i = open + 1
+    while (depth && i < s.length) { if (s[i] === '{') depth++; if (s[i] === '}') depth--; i++ }
+    s = s.slice(0, at) + s.slice(i)
+  }
+  return [...s.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as [string, string])
+}
+
+
+describe('🎚️ P3: the AbSlider input keeps a real hit box (0.8.5)', () => {
+  const src = css('ab-slider/styles.module.css') // 📖
+  it('overrides the theme `input { flex: 1 }`, which collapsed the range to its 4px track', () => {
+    expect(rule(src, '.input')).toMatch(/flex:\s*none/) // 🧱
+  })
+  it('is 36px tall with a fine pointer and 44px under any-pointer: coarse', () => {
+    expect(rule(src, '.input')).toMatch(/block-size:\s*36px/) // 🖱️
+    const coarse = mediaBlocks(src, '(any-pointer: coarse)').find((b) => /\.input\s*\{/.test(b)) // 👆
+    expect(coarse).toBeTruthy()
+    expect(coarse).toMatch(/\.input\s*\{[^}]*block-size:\s*44px/)
+  })
+  it('the coarse height comes after the base rule, so it wins the cascade', () => {
+    const s = strip(src)
+    const base = s.search(/\.input\s*\{[^}]*block-size:\s*36px/)
+    const touch = s.search(/\.input\s*\{[^}]*block-size:\s*44px/)
+    expect(base).toBeGreaterThan(0)
+    expect(touch).toBeGreaterThan(base)
+  })
+  it('the 4px track stays centred in the input (native range centres its runnable track)', () => {
+    expect(rule(src, '.input::-webkit-slider-runnable-track')).toMatch(/block-size:\s*var\(--_track\)/)
+    expect(rule(src, '.abSlider')).toMatch(/--_track:\s*4px/)
+    expect(rule(src, '.input')).toMatch(/padding:\s*0/) // 📦 no padding that would push the track off centre
+  })
+  it('the gap between the label row and the slider box is 4-6px', () => {
+    const gap = Number.parseFloat(rule(src, '.abSlider').match(/gap:\s*([\d.]+)px/)?.[1] ?? 'NaN') // 📏
+    expect(gap).toBeGreaterThanOrEqual(4)
+    expect(gap).toBeLessThanOrEqual(6)
+  })
+})

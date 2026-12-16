@@ -66,7 +66,7 @@ describe('🎚️ AbSlider stylesheet', () => {
     expect(coarse, 'any-pointer: coarse block').toBeGreaterThan(0)
     const hit = px(rule('.abSlider', coarse), '--_hit') // 👆
     expect(px(base, '--_dot') + 2 * hit).toBeGreaterThanOrEqual(44) // 📏
-    expect(rule('.input')).toContain('block-size: max(var(--_thumb), 24px)') // ↕️ the row grows with the thumb
+    expect(rule('.input')).toContain('block-size: 36px') // ↕️ 0.8.5 (P3): a 36px hit box with a fine pointer
   })
   it('uses any-pointer (touch laptops) and never the primary-only pointer: coarse', () => {
     expect(src).not.toMatch(/\(pointer:\s*coarse\)/) // 💻👆 a hybrid's primary pointer is fine, so that query would miss it
