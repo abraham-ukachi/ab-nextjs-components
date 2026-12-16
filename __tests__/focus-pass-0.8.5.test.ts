@@ -91,3 +91,19 @@ describe('🔎 P1: the search drawer input fills its 48px field (0.8.5)', () => 
   })
 })
 
+describe('➖ P2: the Settings expand handle has a symmetric ≥ 44px hit pad (0.8.5)', () => {
+  const dr = css('ab-drawer/styles.module.css')
+  it('the strip stays 24px and the bar is unchanged (no visual change)', () => {
+    expect(rule(dr, '.abDrawerHandle')).toContain('block-size: 24px') // 👀
+    expect(rule(dr, '.abDrawerHandle::before')).toContain('block-size: 4px') // ➖ the 40×4 bar
+  })
+  it('::after extends equally above and below, for at least 44px in total', () => {
+    const a = rule(dr, '.abDrawerHandle::after')
+    const m = a.match(/inset:\s*(-?[\d.]+)px\s+0(?:px)?\s*;?/) ?? a.match(/inset-block:\s*(-?[\d.]+)px/)
+    expect(m, a).toBeTruthy() // 📐 symmetric shorthand
+    const ext = Number((m as RegExpMatchArray)[1])
+    expect(ext).toBeLessThan(0) // ⬆️ outward
+    expect(24 - 2 * ext).toBeGreaterThanOrEqual(44) // 👆
+  })
+})
+

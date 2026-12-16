@@ -133,7 +133,7 @@
   background: transparent; cursor: grab; touch-action: none; /* 🤏 the drag is ours */
 }
 .abDrawerHandle::before { content: ''; position: absolute; inset-block-start: 10px; inset-inline-start: calc(50% - 20px); inline-size: 40px; block-size: 4px; border-radius: 2px; background: var(--ab-color-handle, rgb(25 18 12 / 0.18)); } /* ➖ the bar */
-.abDrawerHandle::after { content: ''; position: absolute; inset: 0 0 -20px; } /* 🖐️ 24 + 20 = 44px touch zone */
+.abDrawerHandle::after { content: ''; position: absolute; inset: -10px 0; } /* 🖐️ 0.8.5 (P2): a SYMMETRIC hit pad, 10px above + 24px strip + 10px below = 44px, centred on the strip (was 0 / −20px: all below). Nothing painted. */
 .abDrawerHandle:focus { outline: none; }
 .abDrawerHandle:focus-visible::before { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 4px; } /* ♿ */
 .abDrawer[data-snap] > .abDrawerHeader { touch-action: none; } /* 🤏 the header drags the sheet too */
