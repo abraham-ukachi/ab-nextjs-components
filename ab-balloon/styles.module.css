@@ -74,9 +74,10 @@
 
 /* 🚫 JS off: plain CSS focus / hover */
 @media (scripting: none) {
-  .abBalloon:focus-within .abBalloonTip,
-  .abBalloon:hover .abBalloonTip {
-    display: block;
+  .abBalloon:focus-within .abBalloonTip { display: block; } /* ⌨️ keyboard focus keeps working on touch */
+  /* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+  @media (hover: hover) {
+    .abBalloon:hover .abBalloonTip { display: block; }
   }
 }
 

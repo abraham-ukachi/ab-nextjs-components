@@ -98,9 +98,12 @@
 }
 
 /* 🖱️ hover (unselected only) */
-.segment[aria-checked='false']:hover,
-.icon:hover {
-  background: var(--ab-color-hover, color-mix(in srgb, currentColor 10%, transparent)); /* 🌫️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .segment[aria-checked='false']:hover,
+  .icon:hover {
+    background: var(--ab-color-hover, color-mix(in srgb, currentColor 10%, transparent)); /* 🌫️ */
+  }
 }
 
 /* ♿ visible focus ring (theme token, G18) */
@@ -122,7 +125,13 @@
   background: var(--ab-color-thumb, #fff); color: var(--ab-color-accent-text, #88603d); /* 🌗 dark thumb #3a2b1f (theme) */
   box-shadow: var(--ab-shadow-thumb, 0 1px 3px rgb(33 26 22 / 0.12)); /* ✨ */
 }
-.group[data-appearance='thumb'] .segment[aria-checked='false']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .group[data-appearance='thumb'] .segment[aria-checked='false']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } /* 🖱️ */
+}
 .group[data-appearance='thumb'] .segment:focus-visible, .icon[data-appearance='thumb']:focus-visible { outline-color: var(--ab-color-accent, #a67c52); } /* ♿ */
 .icon[data-appearance='thumb'] { width: 44px; height: 44px; border-radius: var(--ab-radius-button, 10px); color: var(--ab-color-muted, #6b5b50); } /* 📱 0.3.2: 44×44 (was 40), 24px glyph like the header */
-.icon[data-appearance='thumb']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); }
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .icon[data-appearance='thumb']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); }
+}

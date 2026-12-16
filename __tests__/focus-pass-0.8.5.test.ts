@@ -39,7 +39,7 @@
 // 🧪 vitest
 import { describe, expect, it } from 'vitest'
 // 📁 the CSS modules are read as text (happy-dom has no layout; pixels are measured in the .visual test)
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const css = (p: string): string => readFileSync(join(__dirname, '..', p), 'utf8') // 📖
@@ -135,5 +135,55 @@ describe('🖱️ P4: hover styles only on devices that can hover (0.8.5)', () =
   })
   it('the locale item keeps its focus-visible background when hover is unavailable', () => {
     expect(rulesOutsideMedia(css('ab-locale-switcher/styles.module.css')).some(([sel]) => sel.includes('.item:focus-visible') || /^\.item:focus-visible/.test(sel))).toBe(true) // ♿
+  })
+})
+
+describe('🖱️ 0.8.5: no bare :hover left anywhere in the package', () => {
+  // 📁 every stylesheet the package ships or uses (components, server components, shared css)
+  const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n)
+    if (n === 'node_modules' || n.startsWith('.')) return []
+    return statSync(p).isDirectory() ? walk(p) : p.endsWith('.css') ? [p] : []
+  })
+  const files = walk(join(__dirname, '..')).map((p) => p.slice(join(__dirname, '..').length + 1)).sort() // 🗂️
+  // 🖱️ every :hover rule whose enclosing @media chain has no (hover: hover), with its line
+  const bareHovers = (src: string): string[] => {
+    const s = strip(src); const stack: string[] = []; const out: string[] = []
+    const re = /([^{}]+)\{|\}/g; let m: RegExpExecArray | null
+    while ((m = re.exec(s))) {
+      if (m[0] === '}') { stack.pop(); continue }
+      const sel = m[1].trim(); stack.push(sel)
+      if (sel.startsWith('@') || !sel.includes(':hover')) continue
+      if (!stack.some((x) => x.startsWith('@') && /hover:\s*hover/.test(x))) out.push(`${s.slice(0, m.index).split('\n').length}: ${sel.replace(/\s+/g, ' ')}`)
+    }
+    return out
+  }
+  it('finds the package stylesheets', () => {
+    expect(files.length).toBeGreaterThan(50) // 📁
+    expect(files).toContain('css/dialog.css')
+  })
+  it.each(files)('%s gates every :hover under (hover: hover)', (f) => {
+    expect(bareHovers(css(f))).toEqual([]) // ✅ no justified exceptions
+  })
+  it('the scanner does catch a bare :hover, also inside another @media', () => {
+    expect(bareHovers('.a:hover { color: red }')).toHaveLength(1) // 🧪
+    expect(bareHovers('@media (scripting: none) { .a:hover { color: red } }')).toHaveLength(1)
+    expect(bareHovers('@media (hover: hover) { .a:hover { color: red } }')).toHaveLength(0)
+  })
+  const gated = ['ab-icon-button/styles.module.css', 'ab-drawer/styles.module.css', 'ab-install-snippet/styles.module.css', 'css/dialog.css', 'ab-tab/styles.module.css', 'ab-theme-toggle/styles.module.css', 'ab-button/styles.module.css', 'ab-balloon/styles.module.css']
+  it.each(gated)('%s keeps :focus-visible, :active and selected states outside the hover query', (f) => {
+    const inside = mediaBlocks(css(f), '(hover: hover)').join('\n')
+    expect(inside).not.toContain(':focus-visible') // ♿
+    expect(inside).not.toContain(':active') // 👇
+    expect(inside).not.toMatch(/\[aria-selected='true'\](?!:hover)|\[aria-checked='true'\]|\[aria-pressed='true'\]|\[data-active/) // 🎯
+  })
+  it('shared selectors were split: the selected install tab and the outlined button focus keep their look everywhere', () => {
+    const inst = css('ab-install-snippet/styles.module.css') // 📦
+    expect(rulesOutsideMedia(inst).some(([sel, d]) => sel === ".tab[aria-selected='true']" && /primary-container/.test(d))).toBe(true)
+    expect(rulesOutsideMedia(inst).some(([sel, d]) => sel === ".terminal .tab[aria-selected='true']" && /#e7c8a5/.test(d))).toBe(true)
+    const btn = css('ab-button/styles.module.css') // 👀
+    expect(rulesOutsideMedia(btn).some(([sel, d]) => sel.includes('[data-type="outlined"]') && sel.includes(':focus-visible') && /opacity:\s*1/.test(d))).toBe(true)
+    const balloon = css('ab-balloon/styles.module.css') // 🎈 JS off: keyboard focus still shows the tip
+    expect(strip(balloon)).toMatch(/\.abBalloon:focus-within \.abBalloonTip \{ display: block; \}/)
   })
 })

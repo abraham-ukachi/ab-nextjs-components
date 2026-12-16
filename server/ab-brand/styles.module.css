@@ -52,8 +52,11 @@
 .abBrand[data-type='blurred'] {
   backdrop-filter: blur(12px);
 }
-.abBrand[data-effect='zoom']:hover .abBrandImage {
-  transform: scale(1.05);
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abBrand[data-effect='zoom']:hover .abBrandImage {
+    transform: scale(1.05);
+  }
 }
 .abBrandImageWrap {
   position: relative;

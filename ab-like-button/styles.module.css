@@ -55,8 +55,11 @@
   /* 🎬 motion = .ab-motion-interactive (ab-nextjs-animations) */
 }
 
-.abLikeButton:hover:not(.isDisabled):not(.isNaked) {
-  background: color-mix(in srgb, var(--ab-outline, #79747e) 12%, transparent);
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abLikeButton:hover:not(.isDisabled):not(.isNaked) {
+    background: color-mix(in srgb, var(--ab-outline, #79747e) 12%, transparent);
+  }
 }
 
 .abLikeButtonIcon {
@@ -73,8 +76,11 @@
   outline: 2px solid var(--ab-primary, #a67c52);
 }
 
-.isNaked:hover {
-  background: transparent;
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .isNaked:hover {
+    background: transparent;
+  }
 }
 
 .isDisabled {

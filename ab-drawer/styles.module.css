@@ -111,7 +111,10 @@
   font: inherit; /* 🔤 */
   cursor: pointer; /* 🖱️ */
 }
-.abDrawerClose:hover { background: var(--ab-color-surface-container-high, rgb(0 0 0 / 0.06)); } /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abDrawerClose:hover { background: var(--ab-color-surface-container-high, rgb(0 0 0 / 0.06)); } /* 🖱️ */
+}
 .abDrawerClose:focus-visible { outline: var(--ab-focus-ring-width, 2px) solid var(--ab-color-accent, var(--ab-color-primary, #8f4c38)); outline-offset: 0; } /* ♿ 0.8.5 (V4): the ring hugs the 44×44 circle */
 /* ✖️ 0.8.5 (V4): the `close` glyph is 20px, centred (presets pass it at 24px) */
 .abDrawerClose > :global(.AbIcon) { inline-size: 20px; block-size: 20px; font-size: 20px; }

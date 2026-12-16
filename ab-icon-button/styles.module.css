@@ -62,12 +62,18 @@
   /* 🎬 motion: .ab-motion-interactive (+ .ab-motion-lift / .ab-motion-press) from ab-nextjs-animations */
 }
 
-.abIconButton:hover {
-  background-color: var(--ab-color-hover, color-mix(in srgb, currentColor 10%, transparent));
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abIconButton:hover {
+    background-color: var(--ab-color-hover, color-mix(in srgb, currentColor 10%, transparent));
+  }
 }
 
-.abIconButton[data-naked='true']:hover {
-  background-color: transparent;
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abIconButton[data-naked='true']:hover {
+    background-color: transparent;
+  }
 }
 
 .abIconButton:disabled {

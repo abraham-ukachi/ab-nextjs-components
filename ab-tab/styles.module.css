@@ -46,9 +46,12 @@
   list-style: none;
 }
 
-.abTab:hover:not(.isDisabled) {
-  color: var(--ab-on-surface, #1c1b1f);
-  background: color-mix(in srgb, var(--ab-inverse-surface, #313033) 10%, transparent);
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abTab:hover:not(.isDisabled) {
+    color: var(--ab-on-surface, #1c1b1f);
+    background: color-mix(in srgb, var(--ab-inverse-surface, #313033) 10%, transparent);
+  }
 }
 
 .abTabText {
@@ -92,6 +95,9 @@
   cursor: not-allowed;
 }
 
-.isNaked:hover {
-  background: transparent;
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .isNaked:hover {
+    background: transparent;
+  }
 }

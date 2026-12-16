@@ -121,16 +121,22 @@
   cursor: pointer;
   /* 🎨 hover / 🤏 press motion: .ab-motion-interactive + .ab-motion-press (ab-nextjs-animations) */
 }
-.nav:hover {
-  background-color: var(--ab-color-hover, color-mix(in srgb, currentColor 8%, transparent)); /* 🌫️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .nav:hover {
+    background-color: var(--ab-color-hover, color-mix(in srgb, currentColor 8%, transparent)); /* 🌫️ */
+  }
 }
 .nav[data-variant='filled'] {
   border-color: transparent;
   background: var(--_accent); /* 🟤 primary-filled next */
   color: var(--ab-on-primary, #fff);
 }
-.nav[data-variant='filled']:hover {
-  background: color-mix(in srgb, var(--_accent) 88%, #000);
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .nav[data-variant='filled']:hover {
+    background: color-mix(in srgb, var(--_accent) 88%, #000);
+  }
 }
 .nav[aria-disabled='true'] {
   opacity: 0.4; /* 🚦 edge */
