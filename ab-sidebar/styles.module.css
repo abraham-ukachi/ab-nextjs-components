@@ -239,3 +239,16 @@
 .abSidebarProfileName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 🏷️ */
 /* 📱 mobile + tablet reach Settings another way: hidden by CSS (rendered on the server, no flash) */
 @media (max-width: 1179.98px) { .abSidebarProfile { display: none; } }
+
+/* ===== 👆 0.8.5: the collapse toggle gets a ≥ 44×44 touch target under any-pointer: coarse =====
+ * 👀 The drawn toggle stays as it is (40×40 plain, 32×32 outlined) with the same centred glyph. An invisible,
+ *    centred ::after of max(100%, 44px) each way widens the hit area, the same hit-pad pattern as AbIconButton (P4).
+ * 👆 `any-pointer` (not `pointer`) so a touch laptop, whose primary pointer is fine, is covered too. */
+@media (any-pointer: coarse) {
+  .abSidebarToggle { position: relative; } /* 📍 anchor for the pad */
+  .abSidebarToggle::after {
+    content: ''; position: absolute; left: 50%; top: 50%; /* 🫥 an empty, centred box */
+    inline-size: max(100%, 44px); block-size: max(100%, 44px); /* 📏 ≥ 44×44, never smaller than the toggle */
+    transform: translate(-50%, -50%); /* 🎯 centred */
+  }
+}

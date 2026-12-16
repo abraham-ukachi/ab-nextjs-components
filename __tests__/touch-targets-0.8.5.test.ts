@@ -176,3 +176,24 @@ describe('✖️ V4: the drawer close button is a 44×44 circle with a 20px clos
     expect(g).toMatch(new RegExp(`block-size:\\s*${size}px`))
   })
 })
+
+describe('🔘 Sidebar collapse toggle: a ≥ 44×44 touch target under any-pointer: coarse (0.8.5)', () => {
+  const src = css('ab-sidebar/styles.module.css') // 📖
+  it('stays 40×40 (plain) and 32×32 (outlined) as drawn', () => {
+    const t = rule(src, '.abSidebarToggle') // 🔘
+    expect(t).toMatch(/width:\s*40px/)
+    expect(t).toMatch(/height:\s*40px/)
+    expect(rule(src, ".abSidebarToggle[data-variant='outlined']")).toMatch(/width:\s*32px;\s*height:\s*32px/)
+    expect(rulesOutsideMedia(src).some(([sel]) => /abSidebarToggle/.test(sel) && /::after/.test(sel))).toBe(false) // 🖱️ no pad on fine pointers
+  })
+  it('gets a centred invisible ::after pad of max(100%, 44px) under any-pointer: coarse', () => {
+    const coarse = mediaBlocks(src, '(any-pointer: coarse)').find((b) => /abSidebarToggle::after/.test(b)) // 👆
+    expect(coarse).toBeTruthy()
+    expect(coarse).toMatch(/\.abSidebarToggle\s*\{[^}]*position:\s*relative/)
+    const pad = coarse!.match(/\.abSidebarToggle::after\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(pad).toMatch(/content:\s*''/)
+    expect(pad).toMatch(/inline-size:\s*max\(100%,\s*44px\)/)
+    expect(pad).toMatch(/block-size:\s*max\(100%,\s*44px\)/)
+    expect(pad).toMatch(/translate\(-50%,\s*-50%\)/)
+  })
+})
