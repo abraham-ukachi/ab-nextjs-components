@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.5](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.4...v0.8.5) (2026-12-17)
+
+### ♿ Keyboard, focus and touch targets
+
+* 🔎 **Search drawer input fills its field.** The input was 19px tall inside the 48px field, with the theme's 8px bottom margin. It now stretches to the field's inner height (44px), so a click or tap anywhere in the field lands in the input. The field's 2px accent border, the visible focus cue, is unchanged.
+* ➖ **Settings drawer expand handle: a centred 44px hit area.** The strip stays 24px tall with the same 40×4 bar, but its invisible hit pad now extends 10px above and 10px below, for a 44px target centred on the strip.
+* 👆 **Touch sizing follows `any-pointer: coarse`.** `AbButton` size md is 44px tall whenever any connected pointer is coarse, instead of below 768px wide. `AbIconButton` keeps its drawn size and gets an invisible, centred hit pad of at least 44×44 under `any-pointer: coarse`.
+* 🖱️ **Hover styles only where the device can hover.** Bare `:hover` rules now sit under `@media (hover: hover)`, so a tap no longer leaves a stuck hover look. This first covered the sidebar, app bar, menu, table of contents, breadcrumbs and locale switcher, then every remaining stylesheet in the package: `AbIconButton`, `.abDrawerClose`, the bottom drawer close, the install snippet tabs, the dialog CSS, tabs, the theme toggle, `AbButton`, cards, carousel arrows, lists, the search trigger and more (20 stylesheets). Selectors shared with a state were split: the selected install tab, the outlined button's `:focus-visible` opacity and the balloon's `:focus-within` tip stay outside the query. Focus-visible, active and selected states work everywhere. A test now checks that no bare `:hover` rule is left in any package stylesheet.
+* 🎚️ **`AbSlider` input has a real hit box.** The theme's `input { flex: 1 }` shrank the range to its 4px track. The input now sets `flex: none` and is 36px tall with a fine pointer and 44px under `any-pointer: coarse`, with the 4px track centred. The gap from the label row is 4px.
+* 📦 **Install snippet touch targets.** Under `any-pointer: coarse`, the package-manager tabs are at least 44×44 with `0 12px` padding and don't shrink, and the tab row scrolls sideways instead of wrapping. The Copy button is 44×44 with a centred 20px glyph. The header stays one line with its items centred. Fine pointers are unchanged.
+* ✖️ **Drawer close button.** `.abDrawerClose` is now a 44×44 circle (was 40×40), and its focus ring hugs that circle. The default glyph is the `close` icon at 20px instead of a text ✕, and preset drawers that pass the icon at 24px also draw it at 20px. Its right edge stays 8px from the drawer edge, aligned with the header padding.
+* ✖️ **Sheet drawer close.** The close button of the sheet-style drawers (settings, search, nav and TOC) was a 44×44 rounded square (8px radius). It is now a 44×44 circle (`border-radius: 9999px`), like the side drawer close, and its focus ring hugs the circle (`outline-offset: 0`, was 2px).
+* ✖️ **Bottom drawer close.** `AbBottomDrawer`'s close button was a 44×44 rounded square (8px radius). It is now a 44×44 circle (`border-radius: 9999px`), with its focus ring hugging the circle (`outline-offset: 0`, was 2px) and the 20px `close` glyph centred, so every drawer close button has the same shape.
+* 🔘 **Sidebar collapse toggle.** Under `any-pointer: coarse` it gets an invisible, centred hit pad of at least 44×44, the same pattern as `AbIconButton`. It stays 40×40 as drawn (32×32 for the outlined variant) with the same centred glyph, and is unchanged on fine pointers.
+
+### Notes
+
+* 🧪 **Tests:** stylesheet and render tests for each fix in `__tests__/focus-pass-0.8.5.test.ts` and `__tests__/touch-targets-0.8.5.test.ts`. Sizes were measured in real Chrome with the theme loaded, at 1280px with a fine pointer and at 390px with a coarse pointer emulated.
+* 📦 **No dependency changes.**
+
 ## [0.8.4](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.3...v0.8.4) (2026-12-14)
 
 ### ⚠ Behaviour change
