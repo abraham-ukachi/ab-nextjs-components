@@ -70,7 +70,9 @@
   min-height: 24px; /* 👆 */
   box-sizing: border-box; /* 📦 */
 }
-.abCrumbLink:hover { color: var(--ab-crumbs-hover); } /* 🖱️ */
+@media (hover: hover) {
+  .abCrumbLink:hover { color: var(--ab-crumbs-hover); } /* 🖱️ 0.8.5 (P4) */
+}
 .abCrumbLink:focus-visible { outline: 2px solid var(--ab-crumbs-ring); outline-offset: 2px; } /* ♿ */
 
 /* ✂️ 0.4.1 (0.2.24, gap 4 v3): the label's own box ellipsizes on the right, anchored at the start */

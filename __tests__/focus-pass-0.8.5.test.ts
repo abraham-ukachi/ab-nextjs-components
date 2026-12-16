@@ -107,3 +107,33 @@ describe('➖ P2: the Settings expand handle has a symmetric ≥ 44px hit pad (0
   })
 })
 
+describe('👆 P4: touch sizing follows any-pointer: coarse (0.8.5)', () => {
+  it('AbButton size md is 44px under any-pointer: coarse, not max-width 767px', () => {
+    const b = css('ab-button/styles.module.css')
+    expect(strip(b)).not.toMatch(/@media \(max-width: 767px\)/) // 🚫 no width gate
+    const blocks = mediaBlocks(b, '(any-pointer: coarse)').join('\n')
+    expect(blocks).toMatch(/\.abButton\.abButton\[data-size="md"\]\s*\{[^}]*height: var\(--ab-button-height-touch, 44px\)/) // 📏
+  })
+  it('AbIconButton gets a centred ≥ 44×44 hit pad under any-pointer: coarse, same drawn size', () => {
+    const b = css('ab-icon-button/styles.module.css')
+    const blocks = mediaBlocks(b, '(any-pointer: coarse)').join('\n')
+    expect(blocks).toMatch(/::after\s*\{[^}]*inline-size: max\(100%, 44px\)[^}]*block-size: max\(100%, 44px\)/) // 👆
+    expect(blocks).toMatch(/overflow: visible/) // 🫥 the pad may stick out of the 40px circle
+  })
+})
+
+describe('🖱️ P4: hover styles only on devices that can hover (0.8.5)', () => {
+  const files = ['ab-sidebar/styles.module.css', 'ab-app-bar/styles.module.css', 'ab-menu/styles.module.css', 'ab-toc/styles.module.css', 'ab-breadcrumbs/styles.module.css', 'ab-locale-switcher/styles.module.css']
+  it.each(files)('%s has no bare :hover outside @media (hover: hover)', (f) => {
+    const bare = rulesOutsideMedia(css(f)).filter(([sel]) => sel.includes(':hover')).map(([sel]) => sel)
+    expect(bare).toEqual([]) // ✅
+  })
+  it.each(files)('%s keeps :focus-visible and selected states outside the hover query', (f) => {
+    const inside = mediaBlocks(css(f), '(hover: hover)').join('\n')
+    expect(inside).not.toContain(':focus-visible') // ♿
+    expect(inside).not.toMatch(/\[aria-current|\[data-active|\[aria-expanded='true'\]|\[aria-selected/) // 🎯
+  })
+  it('the locale item keeps its focus-visible background when hover is unavailable', () => {
+    expect(rulesOutsideMedia(css('ab-locale-switcher/styles.module.css')).some(([sel]) => sel.includes('.item:focus-visible') || /^\.item:focus-visible/.test(sel))).toBe(true) // ♿
+  })
+})
