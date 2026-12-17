@@ -47,7 +47,10 @@
   background: var(--ab-color-card, #fff); color: var(--ab-color-text, #211a16); box-shadow: var(--ab-shadow-card, 0 1px 2px rgb(33 26 22 / 0.05)); /* 🎨 */
   /* 🎞️ the fade + lift timing comes from ab-nextjs-animations (.ab-motion-interactive on the element) */
 }
-.home:hover { border-color: color-mix(in srgb, var(--ab-color-accent, #a67c52) 40%, transparent); transform: translateY(-1px); } /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .home:hover { border-color: color-mix(in srgb, var(--ab-color-accent, #a67c52) 40%, transparent); transform: translateY(-1px); } /* 🖱️ */
+}
 .home:has(.homeLink:focus-visible) { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 2px; } /* ♿ ring on the card */
 .homeLink { color: inherit; text-decoration: none; outline: none; } /* 🔗 */
 .homeLink::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* 🖱️ the whole card clicks */
@@ -78,7 +81,7 @@
   .homeDesc { margin-top: 6px; font-size: 12px; }
   .homeFoot { margin-top: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .home:hover { transform: none; } } /* ♿ no lift */
+@media (prefers-reduced-motion: reduce) and (hover: hover) { .home:hover { transform: none; } } /* ♿ no lift */
 
 /* ===== 🖼️ 0.2.1: Home preview tiles, the mock `.pv-*` (theme tokens, fallbacks = the mock) ===== */
 .homePreview > * { flex: none; } /* 🚫 no child stretches; the tile centres them both ways */

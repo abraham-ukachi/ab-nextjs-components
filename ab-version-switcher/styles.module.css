@@ -59,7 +59,10 @@
 }
 .abVersion::-webkit-details-marker { display: none; } /* 🧹 */
 span.abVersion { cursor: default; } /* 🏷️ static */
-.abVersion:hover { background: linear-gradient(var(--ab-version-hover), var(--ab-version-hover)), var(--ab-version-background); } /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abVersion:hover { background: linear-gradient(var(--ab-version-hover), var(--ab-version-hover)), var(--ab-version-background); } /* 🖱️ */
+}
 .abVersion:focus-visible { outline: 2px solid var(--ab-version-ring); outline-offset: 2px; } /* ♿ */
 .abVersionValue { color: var(--ab-version-strong); font-weight: 650; } /* 💪 */
 .abVersionIcon { width: 16px; height: 16px; } /* ▾ */

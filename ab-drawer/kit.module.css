@@ -82,10 +82,10 @@
 .sheet [data-ab-part='drawer-header'] > :first-child { font-family: var(--ab-font-title, 'Mulish', inherit); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; line-height: 1.2; }
 .titleSm [data-ab-part='drawer-header'] > :first-child { font-size: 20px; }
 /* ✕ close: 44px, 8px radius, --muted, 24px glyph */
-.sheet [data-ab-part='drawer-close'] { inline-size: 44px; block-size: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--ab-color-muted, #6b5b50); }
+.sheet [data-ab-part='drawer-close'] { inline-size: 44px; block-size: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: var(--ab-color-muted, #6b5b50); } /* 🟢 0.8.5: a circle, like the side drawer close (was 8px) */
 @media (hover: hover) { .sheet [data-ab-part='drawer-close']:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } } /* 🖱️ 0.2.1: no sticky tap-hover on touch */
 .sheet [data-ab-part='drawer-close']:focus { outline: none; }
-.sheet [data-ab-part='drawer-close']:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 2px; }
+.sheet [data-ab-part='drawer-close']:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 0; } /* ♿ 0.8.5: the ring hugs the 44×44 circle */
 /* 📜 body: 16px sides */
 .sheet [data-ab-part='drawer-body'] { padding: 0 16px; display: flex; flex-direction: column; }
 
@@ -152,7 +152,14 @@
 .searchBody { flex: 1 1 auto; min-block-size: 0; display: flex; flex-direction: column; }
 .field { box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 12px; block-size: 48px; padding: 0 4px 0 16px; margin: 0 0 8px; border-radius: 8px; border: 2px solid var(--ab-color-accent, #a67c52); background: var(--ab-dr-card); }
 .field > svg { flex: none; inline-size: 22px; block-size: 22px; color: var(--ab-color-muted, #6b5b50); }
-.input { flex: 1 1 auto; min-inline-size: 0; border: 0; outline: none; background: transparent; color: var(--ab-color-text, #211a16); font: 500 16px/1.2 var(--ab-font-body, 'Inter', inherit); caret-color: var(--ab-color-accent-text, #8b6340); padding: 0; }
+/* 🔎 0.8.5 (P1): the input FILLS the 48px field. It used to be only its line box tall (16px × 1.2 = 19.2px),
+ *    so a tap in the field above or below the text missed it. Now it stretches over the field's whole inner
+ *    height (48 − 2×2px border = 44px): `align-self: stretch` beats the field's `align-items: center`, and
+ *    `block-size: auto` lets the stretch decide the height. The theme's `input { margin-bottom: 8px }` pushed
+ *    the centred line 4px up, so the margin goes too and the text stays vertically centred.
+ *    ♿ the focus look is unchanged: the input keeps `outline: none`, and the field's 2px accent border is the
+ *    visible focus cue, exactly as before. */
+.input { flex: 1 1 auto; min-inline-size: 0; align-self: stretch; block-size: auto; margin: 0; border: 0; outline: none; background: transparent; color: var(--ab-color-text, #211a16); font: 500 16px/1.2 var(--ab-font-body, 'Inter', inherit); caret-color: var(--ab-color-accent-text, #8b6340); padding: 0; }
 .input::placeholder { color: var(--ab-color-muted, #6b5b50); font-weight: 400; }
 .input::-webkit-search-cancel-button { display: none; }
 .iconSm { flex: none; inline-size: 40px; block-size: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--ab-color-muted, #6b5b50); cursor: pointer; padding: 0; }

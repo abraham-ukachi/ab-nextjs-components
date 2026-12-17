@@ -115,9 +115,11 @@
   --_bg: linear-gradient(to right, var(--_fill-color) var(--_stop), var(--_rest-color) var(--_stop)); /* ➡️ LTR: fill from the left */
   -webkit-appearance: none; /* 🧹 drop the native look (WebKit / Blink) */
   appearance: none; /* 🧹 */
+  flex: none; /* 🧱 0.8.5 (P3): the theme's `input { flex: 1 }` (flex-basis 0) shrank the range to its 4px track
+   *    inside this column; `none` keeps the hit-box height below */
   box-sizing: border-box; /* 📦 */
   inline-size: 100%; /* ↔️ */
-  block-size: max(var(--_thumb), 24px); /* ↕️ ≥ 44px on touch, 24px with a mouse */
+  block-size: 36px; /* ↕️ 0.8.5 (P3): a 36px hit box with a fine pointer (was 24px), the 4px track centred in it */
   margin: 0; /* 🧹 */
   padding: 0; /* 🧹 */
   background: transparent; /* 🫥 the tracks paint themselves */
@@ -173,6 +175,11 @@
 
 /* 🚧 disabled: dimmed, no pointer */
 .abSlider[data-disabled='true'] { opacity: 0.5; } /* 🌫️ */
+/* 👆 0.8.5 (P3): placed AFTER the base `.input` rule, so the 44px touch height wins the cascade */
+@media (any-pointer: coarse) {
+  .input { block-size: 44px; } /* ↕️ 0.8.5 (P3): a 44px hit box on touch, the 4px track centred in it */
+}
+
 .input:disabled { cursor: not-allowed; } /* 🚫 */
 
 /* 🪟 forced colors (Windows high contrast): system colours only */

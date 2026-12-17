@@ -107,8 +107,11 @@ a.dialog-button[data-default], a[role="button"][data-default].dialog-button {
 }
 
 /* Hover on Dialog Button */
-a.dialog-button:hover, a[role="button"].dialog-button:hover {
-  background: var(--dialog-button-color-hover, var(--surface-variant-color));
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  a.dialog-button:hover, a[role="button"].dialog-button:hover {
+    background: var(--dialog-button-color-hover, var(--surface-variant-color));
+  }
 }
 
 a.dialog-button:focus, a[role="button"].dialog-button:focus {
@@ -142,8 +145,11 @@ li.dialog-list-item {
   transition: all 0.2s ease-in-out;
 }
 
-li.dialog-list-item:hover {
-  opacity: var(--opacity-dialog-list-item-hover, 1);
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  li.dialog-list-item:hover {
+    opacity: var(--opacity-dialog-list-item-hover, 1);
+  }
 }
 
 
@@ -271,8 +277,11 @@ a.dialog-button[data-default], a[role="button"][data-default].dialog-button {
 }
 
 /* Hover on Dialog Button */
-a.dialog-button:hover, a[role="button"].dialog-button:hover {
-  background: var(--dialog-button-color-hover, var(--surface-variant-color));
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  a.dialog-button:hover, a[role="button"].dialog-button:hover {
+    background: var(--dialog-button-color-hover, var(--surface-variant-color));
+  }
 }
 
 a.dialog-button:focus, a[role="button"].dialog-button:focus {

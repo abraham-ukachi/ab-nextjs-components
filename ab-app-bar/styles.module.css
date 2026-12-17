@@ -136,7 +136,9 @@
   height: auto; padding: 0; border-radius: 0; background: none; /* 🧹 no pill */
   font-size: 13.5px; font-weight: 550; color: var(--ab-color-muted, #6b5b50); /* 🔤 */
 }
-.abAppBar[data-density='compact'] .abAppBarLink:hover { color: var(--ab-color-text, #211a16); } /* 🖱️ */
+@media (hover: hover) {
+  .abAppBar[data-density='compact'] .abAppBarLink:hover { color: var(--ab-color-text, #211a16); } /* 🖱️ 0.8.5 (P4) */
+}
 .abAppBar[data-density='compact'] .abAppBarLink[data-active='true'] { background: none; color: var(--ab-color-accent-text, #88603d); font-weight: 650; } /* 🎯 */
 .abAppBar[data-density='compact'] .abAppBarLink:focus-visible { outline-color: var(--ab-color-accent, #a67c52); border-radius: 4px; } /* ♿ */
 .abAppBar[data-density='compact'] .abAppBarActions { gap: 14px; } /* 🔘 GitHub · theme pill */

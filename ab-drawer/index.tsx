@@ -59,6 +59,7 @@ import 'ab-nextjs-animations/motion/styles.css';
 import { useAbDrawer, type AbDrawerScope, type UseAbDrawer } from './use-ab-drawer';
 // 🤏 drawers v2: the pure swipe / snap rules
 import { AB_SWIPE, createAbVelocityTracker, resolveAbSheetRelease, resolveAbSideRelease, type AbSheetSnap } from './gestures';
+import AbIcon from '../ab-icon'; // ✖️ 0.8.5 (V4): the default close glyph
 
 // 📦 re-exports: one import for the whole drawer API
 export { useAbDrawer };
@@ -466,7 +467,7 @@ const AbDrawer = (props: AbDrawerProps): ReactElement => {
             <div className={styles.abDrawerHeader} data-ab-part="drawer-header" {...(snapping ? { ...gripProps, 'data-ab-grip': 'grip' } : {})}>
               {head}
               <button type="button" className={styles.abDrawerClose} data-ab-part="drawer-close" aria-label={closeLabel} onClick={() => close.current()}>
-                {closeIcon ?? <span aria-hidden="true">✕</span>}
+                {closeIcon ?? <AbIcon name="close" size={20} />} {/* ✖️ 0.8.5 (V4): the `close` glyph (20px), was a text ✕ */}
               </button>
             </div>
             <div className={styles.abDrawerBody} data-ab-part="drawer-body" {...(snapping ? { ...gripProps, 'data-ab-grip': 'body' } : {})}>{children}</div>

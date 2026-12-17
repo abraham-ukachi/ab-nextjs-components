@@ -82,7 +82,7 @@ describe('AbBottomDrawer (D40) 📱', () => {
     expect(css).toMatch(/width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px;/) // ➖
     expect(css).toMatch(/var\(--ab-color-handle, rgb\(25 18 12 \/ 0\.18\)\)/)
     expect(css).toMatch(/border-top: 1px solid var\(--ab-color-sheet-edge, transparent\);/) // 🌙 edge
-    expect(css).toMatch(/\[data-ab-part='drawer-close'\] \{ inline-size: 44px; block-size: 44px; border: 0; border-radius: 8px;/) // ✕
+    expect(css).toMatch(/\[data-ab-part='drawer-close'\] \{ inline-size: 44px; block-size: 44px; border: 0; border-radius: 9999px;/) // ✕ 0.8.5: a circle, like every other drawer close (was 8px)
     expect(css).toMatch(/\[data-ab-part='drawer-close'\]:focus \{ outline: none; \}/); expect(css).toMatch(/:focus-visible \{ outline: 2px solid/) // ♿
     expect(readFileSync(join(__dirname, '..', 'ab-drawer/styles.module.css'), 'utf8')).toMatch(/var\(--ab-scrim-color, rgb\(25 18 12 \/ 0\.4\)\)/) // 🌫️
   })

@@ -174,7 +174,11 @@
   border: 2px solid var(--ab-button-outline-color, var(--outline-color)); /* ➖ */
   opacity: var(--ab-button-opacity, var(--opacity-text-inactive, 1)); /* 🌫️ theme look (hover → 1 via the theme) */
 }
-.abButton[data-type="outlined"]:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) { opacity: 1; } /* 👀 */
+.abButton[data-type="outlined"]:not(:disabled, [aria-disabled="true"]):focus-visible { opacity: 1; } /* ♿ keyboard focus, on every device */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abButton[data-type="outlined"]:not(:disabled, [aria-disabled="true"]):hover { opacity: 1; } /* 👀 */
+}
 @media (width >= 460px) {
   .abButton[data-type] { padding: var(--ab-button-padding, 8px 16px); font-size: var(--ab-button-font-size, 20px); } /* 📱→🖥️ the theme's ≥ 460px size */
 }
@@ -208,21 +212,29 @@ a.abButton.abButtonRounded { border-radius: 9999px; } /* 💊 */
   background: var(--ab-color-btn, #8b6340); color: var(--ab-color-btn-text, #fff); /* 🎨 AA (theme 0.3.5) */
   border: 0; box-shadow: var(--ab-shadow-button, 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 4px 12px rgb(139 99 64 / 0.25)); /* ✨ */
 }
-.abButton.abButton[data-shape="rounded"][data-type="filled"]:not(:disabled, [aria-disabled="true"]):hover {
-  background: color-mix(in srgb, var(--ab-color-btn, #8b6340) 90%, #000); /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abButton.abButton[data-shape="rounded"][data-type="filled"]:not(:disabled, [aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--ab-color-btn, #8b6340) 90%, #000); /* 🖱️ */
+  }
 }
 /* ⚪ secondary */
 .abButton.abButton[data-type="secondary"] {
   border: 1px solid var(--ab-color-border, rgb(92 64 48 / 0.13)); background: var(--ab-color-card, #fff); color: var(--ab-color-text, #211a16); /* 🎨 */
   box-sizing: border-box;
 }
-.abButton.abButton[data-type="secondary"]:not(:disabled, [aria-disabled="true"]):hover {
-  background: linear-gradient(var(--ab-color-hover, rgb(166 124 82 / 0.08)), var(--ab-color-hover, rgb(166 124 82 / 0.08))), var(--ab-color-card, #fff); /* 🖱️ tint over the card */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abButton.abButton[data-type="secondary"]:not(:disabled, [aria-disabled="true"]):hover {
+    background: linear-gradient(var(--ab-color-hover, rgb(166 124 82 / 0.08)), var(--ab-color-hover, rgb(166 124 82 / 0.08))), var(--ab-color-card, #fff); /* 🖱️ tint over the card */
+  }
 }
 .abButton.abButton[data-shape="rounded"]:not(:disabled, [aria-disabled="true"]):active { transform: translateY(1px); } /* 👇 */
 .abButton.abButton[data-shape="rounded"]:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 2px; } /* ♿ */
-/* 📱 touch widths: 44px, 14.5px (mock .M .btn; the app sets flex: 1) */
-@media (max-width: 767px) {
+/* 📱 touch: 44px, 14.5px (mock .M .btn; the app sets flex: 1).
+ *    👆 0.8.5 (P4): gated on `any-pointer: coarse` instead of `max-width: 767px`, so a touch laptop (wide, with a
+ *    fine trackpad AND a finger) gets the 44px target too, and a narrow window driven by a mouse keeps 40px. */
+@media (any-pointer: coarse) {
   .abButton.abButton[data-size="md"] { height: var(--ab-button-height-touch, 44px); }
   .abButton.abButton[data-shape="rounded"][data-size="md"] { font-size: 14.5px; }
 }
@@ -251,8 +263,11 @@ a.abButton.abButtonRounded { border-radius: 9999px; } /* 💊 */
   border: 0; opacity: 1; /* ➖ */
   box-shadow: var(--ab-button-bronze-shadow, 0 8px 24px rgba(166, 124, 82, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2)); /* ✨ v6 exact */
 }
-.abButton.abButton.abButton.abButton[data-color="bronze"]:not(:disabled, [aria-disabled="true"]):hover {
-  background: var(--ab-button-bronze-background-hover, color-mix(in srgb, var(--ab-color-bronze, #a67c52) 90%, #000)); /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abButton.abButton.abButton.abButton[data-color="bronze"]:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--ab-button-bronze-background-hover, color-mix(in srgb, var(--ab-color-bronze, #a67c52) 90%, #000)); /* 🖱️ */
+  }
 }
 .abButton.abButton.abButton.abButton[data-color="bronze"]:not(:disabled, [aria-disabled="true"]):active {
   background: var(--ab-button-bronze-background-active, color-mix(in srgb, var(--ab-color-bronze, #a67c52) 82%, #000)); /* 👇 */
@@ -274,8 +289,11 @@ a.abButton.abButtonRounded { border-radius: 9999px; } /* 💊 */
   color: var(--ab-button-text-color, var(--ab-color-text, #211a16)); /* 🖋️ */
   opacity: 1; box-shadow: none; /* 🫥 no inactive fade, no shadow */
 }
-.abButton.abButton.abButton.abButton[data-color="card"]:not(:disabled, [aria-disabled="true"]):hover {
-  background: var(--ab-button-background-hover, linear-gradient(var(--ab-color-hover, rgb(166 124 82 / 0.08)), var(--ab-color-hover, rgb(166 124 82 / 0.08))) var(--ab-color-card, #fff)); /* 🖱️ */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abButton.abButton.abButton.abButton[data-color="card"]:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--ab-button-background-hover, linear-gradient(var(--ab-color-hover, rgb(166 124 82 / 0.08)), var(--ab-color-hover, rgb(166 124 82 / 0.08))) var(--ab-color-card, #fff)); /* 🖱️ */
+  }
 }
 .abButton.abButton.abButton.abButton[data-color="card"]:not(:disabled, [aria-disabled="true"]):active { transform: translateY(1px); } /* 👇 */
 .abButton.abButton.abButton.abButton[data-color="card"]:focus-visible { outline: 2px solid var(--ab-color-bronze-text, #8a6440); outline-offset: 2px; } /* ♿ */

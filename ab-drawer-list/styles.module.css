@@ -55,7 +55,10 @@
   cursor: pointer; /* 🖱️ */
   box-sizing: border-box; /* 📦 */
 }
-.abDrawerListItem:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } /* 🖱️ --hover */
+/* 🖱️ 0.8.5: hover only where a pointer can hover, so a tap never leaves a sticky highlight */
+@media (hover: hover) {
+  .abDrawerListItem:hover { background: var(--ab-color-hover, rgb(166 124 82 / 0.08)); } /* 🖱️ --hover */
+}
 .abDrawerListItem[data-active='true'] { background: var(--ab-color-tint, #f4e7db); color: var(--ab-color-accent-text, #8b6340); font-weight: 650; } /* 🎯 = the Home active nav (--tint, --accent-t, 650) */
 .abDrawerListItem:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: -2px; } /* ♿ --accent */
 .abDrawerListItem:disabled { opacity: 0.5; cursor: not-allowed; } /* 🚫 */

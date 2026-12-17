@@ -158,7 +158,7 @@ describe('AbButton 0.1.14: shape="rounded" · size="md" · type="secondary" (P16
       expect(css).toMatch(/border-radius: var\(--ab-radius-button, 10px\);/)
       expect(css).toMatch(/font-size: 14px; font-weight: 650;/)
       expect(css).toMatch(/\[data-size="md"\] \{ height: var\(--ab-button-height, 40px\);/)
-      expect(css).toMatch(/@media \(max-width: 767px\) \{\s*\.abButton\.abButton\[data-size="md"\] \{ height: var\(--ab-button-height-touch, 44px\); \}/)
+      expect(css).toMatch(/@media \(any-pointer: coarse\) \{\s*\.abButton\.abButton\[data-size="md"\] \{ height: var\(--ab-button-height-touch, 44px\); \}/)
       expect(css).toMatch(/color-mix\(in srgb, var\(--ab-color-btn, #8b6340\) 90%, #000\)/) // 🖱️
       expect(css).toMatch(/\[data-type="secondary"\] \{\s*border: 1px solid var\(--ab-color-border/) // ⚪
       expect(css).toMatch(/:focus-visible \{ outline: 2px solid var\(--ab-color-accent, #a67c52\); outline-offset: 2px; \}/) // ♿

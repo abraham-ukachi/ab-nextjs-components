@@ -51,7 +51,9 @@
   color: var(--ab-color-muted, var(--ab-color-on-surface-variant, inherit)); /* 🖋️ */
   text-decoration: none; /* 🚫 */
 }
-.abTocLink:hover { color: var(--ab-color-text, var(--ab-color-on-surface, inherit)); } /* 🖱️ */
+@media (hover: hover) {
+  .abTocLink:hover { color: var(--ab-color-text, var(--ab-color-on-surface, inherit)); } /* 🖱️ 0.8.5 (P4) */
+}
 .abTocLink[data-active='true'] { border-inline-start-color: var(--ab-color-accent, var(--ab-color-primary, currentColor)); color: var(--ab-color-accent-text, var(--ab-color-primary, inherit)); font-weight: 650; } /* 🎯 */
 .abTocLink:focus-visible { outline: 2px solid var(--ab-color-accent, var(--ab-color-primary, #8f4c38)); outline-offset: -2px; } /* ♿ */
 /* 🧩 P14 footer */
@@ -60,7 +62,9 @@
   display: flex; align-items: center; gap: 8px; padding: 5px 0; /* 📐 */
   font-size: 12.5px; line-height: 17px; color: var(--ab-color-muted, inherit); text-decoration: none; /* 🔤 27px rows */
 }
-.abTocFooter a:hover { color: var(--ab-color-accent-text, inherit); } /* 🖱️ */
+@media (hover: hover) {
+  .abTocFooter a:hover { color: var(--ab-color-accent-text, inherit); } /* 🖱️ 0.8.5 (P4) */
+}
 .abTocFooter a:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: 2px; border-radius: 4px; } /* ♿ */
 .abTocFooter a svg { flex: none; width: 15px; height: 15px; color: var(--ab-color-faint, inherit); } /* 🔣 GitHub · north_east */
 .abTocFooter > ul { list-style: none; margin: 0; padding: 0; }
@@ -88,7 +92,10 @@
   margin: 0 -8px; padding: 7px 8px; border-radius: 9px; /* 📦 mock */
   color: var(--ab-color-text, var(--ab-color-on-surface, inherit)); text-decoration: none; /* 🖋️ */
 }
-.abTocLinksItem:hover, .abTocLinksItem[aria-current='page'] { background: var(--ab-color-tint, rgb(166 124 82 / 0.1)); } /* 🖱️ 🎯 */
+.abTocLinksItem[aria-current='page'] { background: var(--ab-color-tint, rgb(166 124 82 / 0.1)); } /* 🎯 current page: always, hover or not */
+@media (hover: hover) {
+  .abTocLinksItem:hover { background: var(--ab-color-tint, rgb(166 124 82 / 0.1)); } /* 🖱️ 0.8.5 (P4) */
+}
 .abTocLinksItem:focus-visible { outline: 2px solid var(--ab-color-accent, #a67c52); outline-offset: -2px; } /* ♿ */
 .abTocLinksIcon { display: inline-flex; flex: none; color: var(--ab-color-accent-text, var(--ab-color-primary, inherit)); } /* 🔣 */
 .abTocLinksIcon svg { width: 17px; height: 17px; } /* 📏 */
