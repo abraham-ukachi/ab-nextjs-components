@@ -206,4 +206,12 @@
     width: 20px; /* 🔣 */
     height: 20px; /* 🔣 */
   }
+  /* 🧮 0.8.6: `button.copy .icon` is (0,2,1), exactly the theme rule's specificity, so it only won when this
+   * module loaded AFTER the theme. An app that loads the theme later (e.g. a global stylesheet imported last)
+   * stretched the glyph to the 44×44 content box. Adding the button's own global `.icon-button` class makes
+   * (0,3,1), which beats the theme whatever the load order 💪 */
+  button.copy:global(.icon-button) :global(.icon) {
+    width: 20px; /* 🔣 20px glyph box (designer ruling) */
+    height: 20px; /* 🔣 */
+  }
 }

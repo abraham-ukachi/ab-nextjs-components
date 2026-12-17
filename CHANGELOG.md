@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.6](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.5...v0.8.6) (2026-12-17)
+
+### 🐛 Bug fixes
+
+* 📋 **Install snippet Copy glyph stays 20px whatever the CSS load order.** On a coarse pointer the Copy button is 44×44. Its 0.8.5 glyph rule `button.copy .icon` is (0,2,1), exactly the specificity of the theme's `button.icon-button .icon { width/height: 100% }`, so it only won when the components' CSS loaded after the theme. When an app loads the theme last, the glyph stretched to the 44×44 content box (terminal and card variants). A new rule, `button.copy.icon-button .icon` (0,3,1), sets the 20px glyph box and beats the theme in either order. The 44×44 touch target is unchanged. Fine pointers are unchanged.
+
+### Notes
+
+* 🧪 **Tests:** a selector-specificity test (`__tests__/icon-specificity-0.8.6.test.ts`) and a real-Chrome test at 390px with a coarse pointer (`__tests__/icon-specificity-0.8.6.visual.test.ts`). The Chrome test loads the theme before and after the components' CSS, in light and dark, and checks the icon box of the Copy button (terminal and card) and of the other 0.8.5 touch buttons: `AbIconButton`, the sidebar collapse toggle, the app bar More button, the side, settings, search, nav and bottom drawer closes, the search clear button, the code block copy and the password toggle. Only the Copy button changed.
+* 🎨 **Dev theme:** dev and test installs resolve `ab-nextjs-theme` 0.3.12 (the lockfile was on 0.3.9). The peer and dev range stays `^0.3.9`. 0.3.12 was published on 2026-12-16T23:15:02Z, so it has an exact D33 `minimumReleaseAgeExclude` pin until 2026-12-17T23:15:02Z.
+* 📦 **No published dependency changes.**
+
 ## [0.8.5](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.4...v0.8.5) (2026-12-17)
 
 ### ♿ Keyboard, focus and touch targets
