@@ -82,6 +82,18 @@ describe('all component motion comes from ab-nextjs-animations 🎬', () => {
         expect(css).not.toContain('@keyframes') // 🚫
         continue
       }
+      // 🍞 0.9.0: named exception: AbToast 180ms slide-up + fade entrance, opacity-only under prefers-reduced-motion: reduce (buttons use ab-motion-colors)
+      if (f === 'ab-toast/styles.module.css') {
+        expect(css.match(/(^|[;{\s])(transition|animation)(-[a-z-]+)?\s*:[^;]*;/gm)?.map((d) => d.trim())).toEqual([
+          'animation: abToastEnter 180ms cubic-bezier(0.2, 0, 0, 1) both;',
+          'animation: abToastFade 180ms cubic-bezier(0.2, 0, 0, 1) both;',
+        ])
+        expect(css).not.toMatch(/transition\s*:/) // 🚫 button transitions come from ab-nextjs-animations/motion
+        const rm = css.indexOf('@media (prefers-reduced-motion: reduce)')
+        expect(rm, 'reduced-motion opacity-only fallback is present').toBeGreaterThan(-1)
+        expect(css.indexOf('abToastFade', rm), 'abToastFade lives inside reduced-motion').toBeGreaterThan(rm)
+        continue
+      }
       if (f === 'ab-splash/styles.module.css') {
         // ⏱️ only the two zero-length failsafe timers remain (they flip visibility / overflow, nothing moves)
         expect(css.match(/animation:[^;]*;/g)).toEqual(['animation: abSplashFailsafe 0s linear 1.2s forwards;', 'animation: abSplashUnlock 0s linear 1.2s forwards;']) // ✅
@@ -122,6 +134,7 @@ describe('all component motion comes from ab-nextjs-animations 🎬', () => {
       'ab-linear-progress/index.tsx': ['motion', 'progress-sweep'], // ➖
       'ab-collapsible/index.tsx': ['motion'], // 🪗
       'ab-like-button/index.tsx': ['motion', 'spin'], // ❤️
+      'ab-toast/index.tsx': ['motion'], // 🍞
       'ab-searchbar/index.tsx': ['motion', 'spin'], // 🔎
       'ab-brand/index.tsx': ['motion'], // 🏷️
       'server/ab-brand/index.tsx': ['motion'], // 🏷️ server twin

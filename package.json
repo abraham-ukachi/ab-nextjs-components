@@ -148,7 +148,8 @@
     "ab-code-block",
     "ab-content-tabs",
     "ab-doc-pager",
-    "ab-props-table"
+    "ab-props-table",
+    "ab-toast"
   ],
   "exports": {
     ".": {
@@ -257,7 +258,9 @@
     "./ab-code-block/copy": "./ab-code-block/copy.tsx",
     "./ab-content-tabs": "./ab-content-tabs/index.tsx",
     "./ab-doc-pager": "./ab-doc-pager/index.tsx",
-    "./ab-props-table": "./ab-props-table/index.tsx"
+    "./ab-props-table": "./ab-props-table/index.tsx",
+    "./ab-toast": "./ab-toast/index.tsx",
+    "./ab-toaster": "./ab-toast/toaster.tsx"
   },
   "peerDependenciesMeta": {
     "ab-nextjs-theme": {

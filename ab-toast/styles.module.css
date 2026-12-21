@@ -1,0 +1,289 @@
+/* 
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-nextjs-components
+* ~~~~~~~~~~~~ 
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions: 
+*  
+* The above copyright notice and this permission notice shall be included in all 
+* copies or substantial portions of the Software. 
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-nextjs-components
+* @name: AbToast & AbToaster styles (G12)
+* @file: ab-toast/styles.module.css
+* @type: CSS module
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*/
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+/* 🎞️ subtle slide-up + fade entrance (180ms) */
+@keyframes abToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 🎞️ reduced-motion entrance: opacity-only, no vertical shift */
+@keyframes abToastFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 📍 Toaster viewport container: mobile (<768px) sits above the 84px bottom nav */
+.toaster {
+  position: fixed;
+  z-index: 1200;
+  left: 16px;
+  right: 16px;
+  bottom: calc(84px + 12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* 🖥️ Desktop (>=768px): bottom-right, capped at 440px */
+@media (min-width: 768px) {
+  .toaster {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    max-width: 440px;
+    width: min(440px, calc(100vw - 48px));
+    align-items: flex-end;
+  }
+}
+
+/* 🍞 Single toast card (light tokens default; AA contrast >= 4.5:1) */
+.toast {
+  --ab-toast-bg: #ffffff;
+  --ab-toast-border: var(--ab-color-border, rgb(92 64 48 / 13%));
+  --ab-toast-shadow: 0 6px 20px rgb(33 26 22 / 10%), 0 2px 6px rgb(33 26 22 / 6%);
+  --ab-toast-text: #1a1410;
+  --ab-toast-icon: var(--ab-color-accent-text, #88603d);
+  --ab-toast-action-bg: var(--ab-color-btn, #8b6340);
+  --ab-toast-action-bg-hover: #7a5536;
+  --ab-toast-action-text: #fff8f5;
+  --ab-toast-dismiss-color: var(--ab-color-muted, #6b5b50);
+  --ab-toast-dismiss-hover-bg: var(--ab-color-hover, rgb(166 124 82 / 8%));
+  --ab-toast-dismiss-hover-color: #1a1410;
+  --ab-toast-focus: var(--ab-focus-ring, var(--ab-color-accent, #a67c52));
+
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--ab-toast-bg);
+  border: 1px solid var(--ab-toast-border);
+  box-shadow: var(--ab-toast-shadow);
+  color: var(--ab-toast-text);
+  font-family: var(--ab-font-body, 'Inter', system-ui, -apple-system, sans-serif);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  animation: abToastEnter 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* ❌ Extra left breathing room and tighter right edge when dismiss button is present */
+.toastWithDismiss {
+  padding: 12px 12px 12px 16px;
+}
+
+/* 🌙 Dark theme elevated surface (#241B14, distinct from #19120C / #1D150F) + high-contrast action */
+:global(.dark) .toast,
+:global([data-theme='dark']) .toast {
+  --ab-toast-bg: #241b14;
+  --ab-toast-border: var(--ab-color-border, rgb(255 232 210 / 9%));
+  --ab-toast-shadow: 0 8px 24px rgb(0 0 0 / 42%), 0 2px 6px rgb(0 0 0 / 28%);
+  --ab-toast-text: #fff8f5;
+  --ab-toast-icon: var(--ab-color-accent-text, #d8b085);
+  --ab-toast-action-bg: #d8b085;
+  --ab-toast-action-bg-hover: #e3c19c;
+  --ab-toast-action-text: #19120c;
+  --ab-toast-dismiss-color: var(--ab-color-muted, #b5a597);
+  --ab-toast-dismiss-hover-bg: var(--ab-color-hover, rgb(166 124 82 / 12%));
+  --ab-toast-dismiss-hover-color: #fff8f5;
+  --ab-toast-focus: var(--ab-focus-ring, var(--ab-color-accent, #c29a6f));
+}
+
+/* 📝 Leading icon/emoji + message group */
+.content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+/* 🔣 Optional leading 20x20 icon in accent text colour */
+.icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--ab-toast-icon);
+}
+
+/* 😀 Optional leading emoji */
+.emoji {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* 💬 Toast message: Inter 14px/500, line-height 1.4, max 2 lines */
+.message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ab-toast-text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* 🎛️ Action + dismiss cluster: drops cleanly to row 2 right-aligned on long localized copy */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+/* 🔘 Primary action button (e.g. 'Reload'): 36px fine, 44px coarse */
+.action {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--ab-toast-action-bg);
+  color: var(--ab-toast-action-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.action:active {
+  transform: scale(0.98);
+}
+
+/* ♿ Global focus-visible ring (2px accent, 2px offset) */
+.action:focus-visible {
+  outline: var(--ab-focus-ring-width, 2px) solid var(--ab-toast-focus);
+  outline-offset: var(--ab-focus-ring-offset, 2px);
+}
+
+/* ❌ Circular dismiss button: 36x36 fine, 44x44 coarse, 20x20 close glyph */
+.dismiss {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ab-toast-dismiss-color);
+}
+
+/* ♿ Global focus-visible ring on dismiss */
+.dismiss:focus-visible {
+  outline: var(--ab-focus-ring-width, 2px) solid var(--ab-toast-focus);
+  outline-offset: var(--ab-focus-ring-offset, 2px);
+}
+
+/* 👆 Coarse pointers: 44px touch targets */
+@media (any-pointer: coarse) {
+  .action {
+    height: 44px;
+  }
+
+  .dismiss {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* 🖱️ Hover rules strictly gated under @media (hover: hover) */
+@media (hover: hover) {
+  .action:hover {
+    background: var(--ab-toast-action-bg-hover);
+  }
+
+  .dismiss:hover {
+    background: var(--ab-toast-dismiss-hover-bg);
+    color: var(--ab-toast-dismiss-hover-color);
+  }
+}
+
+/* ♿ Reduced motion: opacity-only entrance, no transform transitions */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: abToastFade 180ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .action:active {
+    transform: none;
+  }
+}

@@ -288,3 +288,7 @@ export type { AbDocPagerProps, AbDocPagerLink } from './ab-doc-pager/index.tsx'
 // 📋 AbPropsTable: a server-safe docs prop table built from structured extraction data.
 export { default as AbPropsTable, AB_PROPS_TABLE_DEFAULT_LABELS } from './ab-props-table/index.tsx'
 export type { AbPropsTableDefault, AbPropsTableDefaultNone, AbPropsTableDefaultUnknown, AbPropsTableDefaultValue, AbPropsTableLabels, AbPropsTableColumn, AbPropsTableProps, AbPropsTableRow } from './ab-props-table/index.tsx'
+
+// 🍞 0.9.0 (G12): AbToast + AbToaster (action button + persistent mode)
+export { default as AbToast, AbToaster } from './ab-toast/index.tsx'
+export type { AbToastProps, AbToastAction, AbToasterProps } from './ab-toast/index.tsx'
