@@ -1,6 +1,6 @@
 {
   "name": "ab-nextjs-components",
-  "version": "0.8.6",
+  "version": "0.9.0",
   "description": "🚀 A lightweight collection of server & client React components created by Abraham Ukachi, and optimized for Next.js applications 😎.",
   "type": "module",
   "main": "index.ts",
@@ -41,7 +41,7 @@
   "license": "MIT",
   "peerDependencies": {
     "ab-nextjs-animations": "^0.2.5",
-    "ab-nextjs-hooks": "^0.1.9",
+    "ab-nextjs-hooks": "^0.2.0",
     "ab-nextjs-icons": "^0.3.1",
     "ab-nextjs-theme": "^0.3.9",
     "clsx": "^2",
@@ -54,7 +54,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "ab-nextjs-animations": "^0.2.5",
-    "ab-nextjs-hooks": "^0.1.9",
+    "ab-nextjs-hooks": "^0.2.0",
     "ab-nextjs-icons": "^0.3.1",
     "ab-nextjs-theme": "^0.3.9",
     "clsx": "^2.1.1",
@@ -148,7 +148,8 @@
     "ab-code-block",
     "ab-content-tabs",
     "ab-doc-pager",
-    "ab-props-table"
+    "ab-props-table",
+    "ab-toast"
   ],
   "exports": {
     ".": {
@@ -257,7 +258,9 @@
     "./ab-code-block/copy": "./ab-code-block/copy.tsx",
     "./ab-content-tabs": "./ab-content-tabs/index.tsx",
     "./ab-doc-pager": "./ab-doc-pager/index.tsx",
-    "./ab-props-table": "./ab-props-table/index.tsx"
+    "./ab-props-table": "./ab-props-table/index.tsx",
+    "./ab-toast": "./ab-toast/index.tsx",
+    "./ab-toaster": "./ab-toast/toaster.tsx"
   },
   "peerDependenciesMeta": {
     "ab-nextjs-theme": {

@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.0](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.6...v0.9.0) (2026-12-21)
+
+### ✨ Features
+
+* 🍞 **`AbToast` and `AbToaster` (G12).** Added a shared-queue toast component and viewport-pinned toaster subscribed to `useAbToastQueue()` from `ab-nextjs-hooks`, exported from the root barrel as well as `ab-nextjs-components/ab-toast` and `ab-nextjs-components/ab-toaster`.
+* 📌 **Persistent mode and action button.** Supports `persistent: true` and `duration: 0` so update or offline notices stay visible until acted on or dismissed, alongside an optional leading icon (20×20) or emoji, primary action button (e.g. "Reload"), and circular dismiss control.
+* 📐 **Responsive placement, AA surfaces, and touch sizing.** Renders bottom-right at `max-width: 440px` on desktop (`≥ 768px`) and above the 84px bottom nav (`bottom: calc(84px + 12px + env(safe-area-inset-bottom, 0px))`) on mobile (`< 768px`), with flex-wrap support for long localized copy. Action and dismiss controls size to 36px on fine pointers and 44px under `@media (any-pointer: coarse)`. All `:hover` rules are gated under `@media (hover: hover)`, `:focus-visible` stays global, entrance motion reduces to opacity-only under `prefers-reduced-motion: reduce`, and `role="status"` + `aria-live="polite"` never steal focus on mount.
+
+### 📦 Dependencies & Maintenance
+
+* ⬆️ **Peer & dev dependency:** bumped `ab-nextjs-hooks` from `^0.1.9` to `^0.2.0` (with a temporary D33 `minimumReleaseAgeExclude` pin for `ab-nextjs-hooks@0.2.0` until `2026-12-22T00:37:46Z`).
+* 🔥 **Cleanup:** removed the expired `ab-nextjs-theme@0.3.12` D33 release-age pin from `pnpm-workspace.yaml` and `__tests__/release-age.test.ts`.
+
+### Notes
+
+* 🧪 **Tests:** added `__tests__/ab-toast.test.tsx` covering `AbToast`, `AbToaster`, persistent mode (`persistent: true` and `duration: 0`), action/dismiss handlers, non-focus-stealing live region semantics, CSS media-query gating, and package exports.
+
 ## [0.8.6](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.5...v0.8.6) (2026-12-17)
 
 ### 🐛 Bug fixes
