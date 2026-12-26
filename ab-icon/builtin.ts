@@ -63,6 +63,9 @@ import refresh from 'ab-nextjs-icons/ab-icons/icons/refresh'; // 🔄 0.6.0 AbPr
 import openInNew from 'ab-nextjs-icons/ab-icons/icons/open_in_new'; // ↗️ 0.6.0 AbPreviewCode open in a new tab
 import wifiOff from 'ab-nextjs-icons/ab-icons/icons/wifi_off'; // 📴 0.8.2 AbSearchDrawer offline panel (icons ≥ 0.3.1, G3)
 import history from 'ab-nextjs-icons/ab-icons/icons/history'; // 🕘 0.8.2 AbSearchDrawer recent-search rows (icons ≥ 0.3.1, G3)
+import visibility from 'ab-nextjs-icons/ab-icons/icons/visibility'; // 👁️ 0.10.0 AbTextField password reveal (G13)
+import visibilityOff from 'ab-nextjs-icons/ab-icons/icons/visibility_off'; // 🙈 0.10.0 AbTextField password hide (G13)
+import remove from 'ab-nextjs-icons/ab-icons/icons/remove'; // ➖ 0.10.0 AbCheckbox indeterminate dash (G13)
 // 🧾 shape
 import type { AbIconSvgData } from './helpers';
 
@@ -94,4 +97,7 @@ export const AB_ICON_BUILTINS: Record<string, AbIconSvgData> = {
   open_in_new: openInNew, // ↗️ 0.6.0
   wifi_off: wifiOff, // 📴 0.8.2 AbSearchDrawer offline
   history, // 🕘 0.8.2 AbSearchDrawer recents
+  visibility, // 👁️ 0.10.0 AbTextField password reveal
+  visibility_off: visibilityOff, // 🙈 0.10.0 AbTextField password hide
+  remove, // ➖ 0.10.0 AbCheckbox indeterminate dash
 };

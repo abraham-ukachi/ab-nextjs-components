@@ -121,8 +121,29 @@ const labelFiles = (dir: string): string[] =>
     return /\.tsx$/.test(name) && /<label[\s>]/.test(readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*(\/\/|\*).*$/gm, '')) ? [relative(root, full)] : [] // 🏷️
   })
 
+describe('✏️☑️ AbTextField and AbCheckbox labels (0.10.0)', () => {
+  it('AbTextField .label resets the global theme label positioning', () => {
+    const tf = strip(read('ab-text-field/styles.module.css'))
+    const label = rule(tf, '.label')
+    for (const decl of resets) expect(label, decl).toContain(decl) // 🧹
+  })
+  it('AbCheckbox .row (<label>) resets the global theme label positioning', () => {
+    const cb = strip(read('ab-checkbox/styles.module.css'))
+    const row = rule(cb, '.row')
+    expect(row).toContain('position: relative') // 📌 keeps visually-hidden input anchored inside row
+    expect(row).toContain('inset: auto') // 🧹
+    expect(row).toContain('transform: none') // 🧹
+    expect(row).toContain('pointer-events: auto') // 🧹
+  })
+})
+
 describe('🔍 label audit (0.8.3)', () => {
-  it('only AbSlider and AbInput render a <label>: a new one must reset the theme rule and be added here', () => {
-    expect(labelFiles(root).sort()).toEqual(['ab-input/index.tsx', 'ab-slider/index.tsx']) // 🏷️
+  it('every component rendering a <label> resets the theme rule and is listed here', () => {
+    expect(labelFiles(root).sort()).toEqual([
+      'ab-checkbox/index.tsx',
+      'ab-input/index.tsx',
+      'ab-slider/index.tsx',
+      'ab-text-field/index.tsx',
+    ]) // 🏷️
   })
 })

@@ -1,0 +1,257 @@
+/*
+* @license MIT
+* ~~~~~~~~~~~~
+* ab-nextjs-components
+* ~~~~~~~~~~~~
+* Copyright (c) 2026 Abraham Ukachi. The abElements Project.
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the 'Software'), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*
+* @project: ab-nextjs-components
+* @name: AbSegmentedControl styles (G13)
+* @file: ab-segmented-control/styles.module.css
+* @type: CSS module
+* @authors: Abraham Ukachi <abrahamukachi@gmail.com>
+*/
+
+/*
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+* MOTTO: We'll always do more 😜!!!
+* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+
+/* 🎨 Scoped Phase 7 light tokens */
+.track {
+  --ab-p7-bg: var(--ab-color-bg, #fff8f5);
+  --ab-p7-card: #ffffff;
+  --ab-p7-text: var(--ab-color-text, #211a16);
+  --ab-p7-muted: var(--ab-color-muted, #6b5b50);
+  --ab-p7-border: var(--ab-color-muted, #6b5b50);
+  --ab-p7-tint: #f7ede4;
+  --ab-p7-accent: var(--ab-color-btn, #8b6340);
+  --ab-p7-link: var(--ab-color-accent-text, #88603d);
+  --ab-p7-on: var(--ab-color-on-bronze, #fff8f5);
+
+  /* 🎛️ Component-specific track & active pill aliases (light) */
+  --ab-seg-track-bg: var(--ab-p7-tint);
+  --ab-seg-pill-bg: #ffffff;
+  --ab-seg-pill-border: var(--ab-p7-accent);
+  --ab-seg-pill-shadow: var(--ab-shadow-thumb, 0 1px 3px rgb(33 26 22 / 12%));
+  --ab-seg-selected-text: var(--ab-p7-link);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ab-seg-count, 2), minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--ab-p7-border);
+  background: var(--ab-seg-track-bg);
+  box-sizing: border-box;
+  overflow: visible;
+  font-family: var(--ab-font-body, 'Inter', system-ui, -apple-system, sans-serif);
+}
+
+/* 🌙 Scoped Phase 7 dark tokens: track #19120C, active pill #D8B085, selected text #19120C */
+:global(.dark) .track,
+:global([data-theme='dark']) .track {
+  --ab-p7-bg: var(--ab-color-bg, #19120c);
+  --ab-p7-card: #241b14;
+  --ab-p7-text: #fff8f5;
+  --ab-p7-muted: var(--ab-color-muted, #b5a597);
+  --ab-p7-border: #948579;
+  --ab-p7-tint: #3a2a1c;
+  --ab-p7-accent: var(--ab-color-accent-text, #d8b085);
+  --ab-p7-link: var(--ab-color-accent-text, #d8b085);
+  --ab-p7-on: var(--ab-color-bg, #19120c);
+
+  --ab-seg-track-bg: var(--ab-p7-bg);
+  --ab-seg-pill-bg: var(--ab-p7-accent);
+  --ab-seg-pill-border: var(--ab-p7-accent);
+  --ab-seg-pill-shadow: none;
+  --ab-seg-selected-text: var(--ab-p7-on);
+}
+
+/* 📏 Width modes */
+.fullWidth {
+  width: 100%;
+  min-width: 0;
+}
+
+.fitContent {
+  display: inline-grid;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* 📚 Single vertical column when narrow / long labels need >2 lines */
+.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+/* 💊 Sliding active pill indicator (positioned behind selected segment via transform) */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 6px;
+  border: 1px solid var(--ab-seg-pill-border);
+  background: var(--ab-seg-pill-bg);
+  box-shadow: var(--ab-seg-pill-shadow);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* 🚫 Disabled selected pill retains 1px muted boundary on track */
+.pillDisabled {
+  background: transparent;
+  border-color: var(--ab-p7-muted);
+  box-shadow: none;
+}
+
+/* 🔘 Individual segment button: 36px min-height fine, 44px min-height coarse */
+.segment {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ab-p7-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 7px 12px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* 🎯 Selected segment typography & SSR/pre-measure pill fallback */
+.segment[data-selected='true'] {
+  color: var(--ab-seg-selected-text);
+  font-weight: 600;
+}
+
+.track:not(.hasMeasuredPill) .segment[data-selected='true'] {
+  background: var(--ab-seg-pill-bg);
+  border-color: var(--ab-seg-pill-border);
+  box-shadow: var(--ab-seg-pill-shadow);
+}
+
+/* ♿ Focus-visible ring around the focused segment (2px accent, 2px offset, never clipped) */
+.segment:focus-visible {
+  outline: var(--ab-focus-ring-width, 2px) solid var(--ab-p7-accent);
+  outline-offset: var(--ab-focus-ring-offset, 2px);
+}
+
+/* 🔣 Optional 16px leading icon */
+.icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* 🏷️ Segment label: allow 2-line wrapping, never truncate or mid-word break */
+.label {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-align: center;
+}
+
+/* 🚫 Disabled segment or group: muted label, no hover, muted selected border */
+.segment[data-disabled='true'],
+.track[data-disabled='true'] .segment {
+  color: var(--ab-p7-muted);
+  cursor: not-allowed;
+}
+
+.track:not(.hasMeasuredPill) .segment[data-selected='true'][data-disabled='true'],
+.track[data-disabled='true']:not(.hasMeasuredPill) .segment[data-selected='true'] {
+  background: transparent;
+  border-color: var(--ab-p7-muted);
+  box-shadow: none;
+}
+
+/* 🖱️ Hover rules strictly gated under @media (hover: hover); unselected gets card bg + primary text */
+@media (hover: hover) {
+  .track:not([data-disabled='true']) .segment:not([data-disabled='true']):not([data-selected='true']):hover {
+    background: var(--ab-p7-card);
+    color: var(--ab-p7-text);
+  }
+}
+
+/* 📱 Coarse pointers: >= 44x44px per segment, 11px 8px padding, full width */
+@media (any-pointer: coarse) {
+  .fitContent {
+    display: grid;
+    width: 100%;
+  }
+
+  .segment {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 11px 8px;
+  }
+}
+
+/* ♿ Reduced motion: instant pill state change */
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}
+
+/* ♿ Forced colours (Windows High Contrast) */
+@media (forced-colors: active) {
+  .track {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .pill,
+  .track:not(.hasMeasuredPill) .segment[data-selected='true'] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .segment[data-selected='true'] {
+    color: HighlightText;
+  }
+
+  .segment:focus-visible {
+    outline-color: Highlight;
+  }
+}
