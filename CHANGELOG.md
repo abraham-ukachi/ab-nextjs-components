@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.10.0](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.9.0...v0.10.0) (2026-12-26)
+
+### ✨ Features
+
+* ✏️ **`AbTextField` (G13).** Added a labelled text-input composition with a persistent above-field `<label>`, required/optional markers, decorative leading and trailing icon slots, optional clear action, focus-preserving password visibility toggle (`visibility` / `visibility_off` with stable `aria-label`, `aria-pressed`, and `aria-controls`), `aria-describedby` helper/error binding, solid disabled colours, readonly state, high-contrast autofill styling, and 44px / 16px coarse-pointer touch sizing under `@media (any-pointer: coarse)`. Exported from the root barrel and `ab-nextjs-components/ab-text-field`.
+* ☑️ **`AbCheckbox` (G13).** Added an accessible checkbox primitive with a visually-hidden native `<input type="checkbox">`, custom 20×20px visual box, outlined weight-600 `check` and `remove` marks, native DOM `indeterminate` ("mixed") support, optional description, 32px-indented inline error row, safe nested-link click handling inside labels, solid disabled states, and 44×44px coarse-pointer row targets. Exported from the root barrel and `ab-nextjs-components/ab-checkbox`.
+* 🎛️ **`AbSegmentedControl` (G13).** Added a 2–4 segment control supporting both `role="radiogroup"` (automatic arrow selection + optional hidden form input) and `role="tablist"` (manual Enter/Space activation with `aria-selected` / `aria-controls`), a sliding active pill indicator, roving `tabIndex`, RTL-aware arrow/Home/End navigation, disabled segment/group states, automatic vertical stacking on narrow widths or long localized copy, and 44px coarse-pointer segment targets. Exported from the root barrel and `ab-nextjs-components/ab-segmented-control`.
+* 🔣 **Built-in icon registration.** Registered `visibility`, `visibility_off`, and `remove` in `AB_ICON_BUILTINS` so form primitives render crisp SVGs out of the box.
+
+### 🎨 Improvements
+
+* 📱 **`AbBottomDrawer` max-height & mobile keyboard fit.** Raised `AbBottomDrawer`'s 480px max-height cap to `calc(100dvh - env(safe-area-inset-top, 0px) - 8px)` via `--ab-bottom-drawer-max-height`, added `window.visualViewport` tracking to lift and constrain open sheets above mobile virtual keyboards, and added `scroll-padding-block: 12px` on the scrolling body so focused fields and errors stay clear of the fixed header.
+
+### 📦 Dependencies & Maintenance
+
+* 🔥 **Cleanup:** removed the expired `ab-nextjs-hooks@0.2.0` D33 release-age pin from `pnpm-workspace.yaml` and `__tests__/release-age.test.ts`.
+
+### Notes
+
+* 🧪 **Tests:** added `__tests__/ab-text-field.test.tsx`, `__tests__/ab-checkbox.test.tsx`, and `__tests__/ab-segmented-control.test.tsx`, updated `__tests__/label-position-0.8.3.test.ts` to verify global theme `<label>` resets on the new form primitives, and extended `__tests__/ab-bottom-drawer.test.tsx` for the raised max-height cap and keyboard styling.
+
 ## [0.9.0](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.8.6...v0.9.0) (2026-12-21)
 
 ### ✨ Features
