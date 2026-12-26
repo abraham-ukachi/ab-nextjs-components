@@ -86,4 +86,11 @@ describe('AbBottomDrawer (D40) 📱', () => {
     expect(css).toMatch(/\[data-ab-part='drawer-close'\]:focus \{ outline: none; \}/); expect(css).toMatch(/:focus-visible \{ outline: 2px solid/) // ♿
     expect(readFileSync(join(__dirname, '..', 'ab-drawer/styles.module.css'), 'utf8')).toMatch(/var\(--ab-scrim-color, rgb\(25 18 12 \/ 0\.4\)\)/) // 🌫️
   })
+  it('raises the 480px max-height cap to 100dvh minus safe-area-inset-top and pads scrolling inputs (0.10.0) 📏', () => {
+    const css = readFileSync(join(__dirname, '..', 'ab-bottom-drawer/styles.module.css'), 'utf8')
+    expect(css).toContain('--ab-bottom-drawer-max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);')
+    expect(css).toContain('max-height: var(--ab-bottom-drawer-max-height);')
+    expect(css).toContain("data-keyboard-open='true'")
+    expect(css).toContain('scroll-padding-block: 12px;')
+  })
 })

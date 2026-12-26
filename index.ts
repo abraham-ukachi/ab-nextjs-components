@@ -292,3 +292,11 @@ export type { AbPropsTableDefault, AbPropsTableDefaultNone, AbPropsTableDefaultU
 // 🍞 0.9.0 (G12): AbToast + AbToaster (action button + persistent mode)
 export { default as AbToast, AbToaster } from './ab-toast/index.tsx'
 export type { AbToastProps, AbToastAction, AbToasterProps } from './ab-toast/index.tsx'
+
+// ✏️ 0.10.0 (G13): AbTextField, AbCheckbox, AbSegmentedControl (Phase 7 form primitives)
+export { default as AbTextField } from './ab-text-field/index.tsx'
+export type { AbTextFieldProps } from './ab-text-field/index.tsx'
+export { default as AbCheckbox } from './ab-checkbox/index.tsx'
+export type { AbCheckboxProps } from './ab-checkbox/index.tsx'
+export { default as AbSegmentedControl } from './ab-segmented-control/index.tsx'
+export type { AbSegmentedControlProps, AbSegmentedOption } from './ab-segmented-control/index.tsx'

@@ -41,6 +41,9 @@
 .abBottomDrawer.abBottomDrawer {
   --ab-bottom-drawer-radius: 20px; /* ⭕ = the gapped pane radius */
   --ab-bottom-drawer-max-width: 560px; /* 📏 tablet+ */
+  /* 📏 0.10.0: content-driven height up to viewport minus safe-area top (raises AbDrawer's 480px cap so tall mobile sheets & keyboards fit) */
+  --ab-bottom-drawer-max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+  max-height: var(--ab-bottom-drawer-max-height);
   background: var(--ab-color-card, #fff); /* 🎨 --card */
   color: var(--ab-color-text, #211a16); /* 🖋️ --text */
   border-top: 1px solid var(--ab-color-sheet-edge, transparent); /* ➖ dark: rgba(255,248,245,.08) via theme 0.3.5 */
@@ -48,6 +51,17 @@
   box-shadow: 0 -8px 28px rgb(25 18 12 / 0.12); /* 🌗 */
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); /* 📱 16px + home indicator */
   outline: none; /* 🎯 the sheet takes focus on open: no ring on the sheet itself */
+}
+/* ⌨️ 0.10.0: when the mobile virtual keyboard is open, constrain the sheet above it and drop redundant home-indicator padding */
+.abBottomDrawer.abBottomDrawer[data-keyboard-open='true'] {
+  bottom: var(--ab-bottom-drawer-keyboard-offset, 0px);
+  max-height: var(--ab-bottom-drawer-visual-max-height, var(--ab-bottom-drawer-max-height));
+  padding-bottom: 16px;
+}
+/* 📜 0.10.0: keep focused fields, labels, and errors padded away from the fixed header while scrolling */
+.abBottomDrawer [data-ab-part='drawer-body'] {
+  scroll-padding-block: 12px;
+  -webkit-overflow-scrolling: touch;
 }
 /* ➖ grab handle (decorative): 36×4, radius 2 */
 .withHandle.withHandle::before {
