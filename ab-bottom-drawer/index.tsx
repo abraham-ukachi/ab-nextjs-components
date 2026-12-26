@@ -83,6 +83,38 @@ const AbBottomDrawer = ({ handle = true, scope = 'app', initialFocus = 'panel', 
     const t = window.setTimeout(() => { if (el.isConnected) el.focus({ preventScroll: true }); }, 0); // ⏭️ after AbDrawer's microtask
     return () => window.clearTimeout(t);
   }, [rest.open, trigger]);
+  // ⌨️ 0.10.0: track window.visualViewport while open so mobile virtual keyboards shrink & lift the sheet cleanly
+  useEffect(() => {
+    if (!rest.open || typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const syncViewport = () => {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      if (keyboardHeight > 80) {
+        panel.setAttribute('data-keyboard-open', 'true');
+        panel.style.setProperty('--ab-bottom-drawer-keyboard-offset', `${Math.round(keyboardHeight)}px`);
+        panel.style.setProperty('--ab-bottom-drawer-visual-max-height', `${Math.max(200, Math.round(vv.height - 8))}px`);
+      } else {
+        panel.removeAttribute('data-keyboard-open');
+        panel.style.removeProperty('--ab-bottom-drawer-keyboard-offset');
+        panel.style.removeProperty('--ab-bottom-drawer-visual-max-height');
+      }
+    };
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    return () => {
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+      const panel = document.getElementById(id);
+      if (panel) {
+        panel.removeAttribute('data-keyboard-open');
+        panel.style.removeProperty('--ab-bottom-drawer-keyboard-offset');
+        panel.style.removeProperty('--ab-bottom-drawer-visual-max-height');
+      }
+    };
+  }, [id, rest.open]);
   return (
     <AbDrawer
       {...rest}
