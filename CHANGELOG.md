@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.10.2](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.10.1...v0.10.2) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* 🔎 **`AbAppBar` compact search overflow.** From 768px up, the compact bar's search area shrinks when space runs out, down to `--ab-search-trigger-min-width` (200px when unset), so translated navigation and trailing actions stay visible. With room to spare, search keeps its normal width (300px, or 360px from 1920px). Trailing actions do not shrink or wrap. The layout below 768px is unchanged.
+
+### Notes
+
+* 🧪 **Tests:** headless Chrome tests with the real theme CSS in `__tests__/app-bar-overflow-0.10.2.visual.test.ts`, covering French and Russian, both theme orders, RTL and touch.
+* 📦 **No dependency changes.**
+
 ## [0.10.1](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.10.0...v0.10.1) (2026-12-30)
 
 ### 🐛 Bug Fixes
