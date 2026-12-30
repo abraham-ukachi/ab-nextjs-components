@@ -183,3 +183,37 @@
   .abAppBar[data-compact-search='pill'] .abAppBarSearch[data-when='compact'] > :global(.AbSearchTrigger) { width: var(--ab-app-bar-compact-search-width, 114px); box-sizing: border-box; } /* 📏 mock 114 */
   .abAppBar[data-compact-search='pill'] .abAppBarSearch[data-when='compact'] > :global(.AbSearchTrigger) [data-ab-part^='search-label'] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* ✂️ review P2: longer translations end in … inside the 114px pill */
 }
+
+/* ===== 🔎 0.10.2: desktop search gives up width before the trailing actions =====
+ * 📱 Only from 768px up: the phone layout keeps the original flex: none above.
+ * ↔️ The search never grows, so with room to spare it stays 300px (360px from 1920px). */
+@media (min-width: 768px) {
+  .abAppBar[data-density='compact'] .abAppBarSearch {
+    flex: 0 1 auto; /* 🔎 start at the field's natural width and shrink only when space runs out */
+    min-width: var(--ab-search-trigger-min-width, 200px); /* 📏 honour the public floor; otherwise 200px */
+    /* ♿ overflow stays visible: the search field's outside focus ring and touch area are not clipped */
+  }
+  /* 🔎 the standalone field defaults to 160px; inside this bar it uses the same floor as its slot.
+   *    Descendant selector: consumers may wrap the trigger in a display: contents element. */
+  .abAppBar[data-density='compact'] .abAppBarSearch :global(.AbSearchTrigger)[data-variant='field']:not([data-size='sm']) {
+    min-width: var(--ab-search-trigger-min-width, 200px); /* 📏 keep the field usable and its label readable */
+    max-width: 100%; /* 📦 follow the shrinking slot; its label ends in an ellipsis */
+  }
+  /* 🔘 trailing controls stay at their natural size on one line, even if the consumer adds no such styles */
+  .abAppBar[data-density='compact'] .abAppBarActions,
+  .abAppBar[data-density='compact'] .abAppBarActionsWide,
+  .abAppBar[data-density='compact'] .abAppBarActionsCompact {
+    flex: none; /* 🚫 never shrink the group */
+    flex-wrap: nowrap; /* ↔️ keep every action on the same row */
+  }
+  .abAppBar[data-density='compact'] .abAppBarActions > *,
+  .abAppBar[data-density='compact'] .abAppBarActionsWide > *,
+  .abAppBar[data-density='compact'] .abAppBarActionsCompact > * {
+    flex-shrink: 0; /* 🔒 each control keeps its own width */
+  }
+  /* 🔤 labels of the action controls stay on one line; menus opened from those actions are left as they were */
+  .abAppBar[data-density='compact'] .abAppBarActions :is(a, button):not(:is([role='menu'], [role='dialog'], details, ul, menu) *) {
+    flex-shrink: 0; /* 🔒 includes controls nested inside a wrapper */
+    white-space: nowrap; /* ↔️ full translated label on a single line */
+  }
+}
