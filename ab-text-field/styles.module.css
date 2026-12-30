@@ -100,10 +100,39 @@
   line-height: 20px;
   color: var(--ab-p7-text);
   margin: 0;
+  /* 🛡️ 0.10.1: ab-nextjs-theme 0.3.12 leaks global typography into every <label>. Its rules live in
+     `@layer base` (css/typography.css 212-230), so this unlayered class wins on the properties it declares,
+     but a property the class never declares still falls through to the layer. 0.10.0 only reset the
+     positioning (styles.css 1059), so the rest leaked: 1.4px tracking, Capitalized Words, 0.68 opacity,
+     one clipped line with an ellipsis. Declare every leaked property so the label matches the spec
+     (Inter 13.5px/600, line-height 20px, full opacity, wraps) whatever the stylesheet order. */
+  letter-spacing: normal; /* 🔤 not the theme's 1.4px */
+  text-transform: none; /* 🔡 not the theme's capitalize ("Display Name") */
+  opacity: 1; /* 💯 not the theme's --opacity-text-inactive fade */
+  white-space: normal; /* ↩️ long / localized labels wrap instead of clipping */
+  overflow: visible; /* 👀 */
+  text-overflow: clip; /* 🚫 no ellipsis */
+  width: auto; /* 📐 sized by the flex column, not the theme's width: 100% */
+  user-select: auto; /* 🖱️ styles.css 1059 (unlayered) makes labels unselectable */
+  /* ↔️ 0.10.1: below 460px, ab-nextjs-theme typography.css 115-120 (@layer base) sets
+     `body, p { word-spacing: 1.5px; letter-spacing: 0.2px }`. Both are inherited by labels and text, which
+     made word gaps wider and wrapped legal links earlier. From 460px (line 317) the theme sets normal. */
+  word-spacing: normal; /* ↔️ natural gaps between words */
 }
 
 .labelText {
   color: inherit;
+  /* 🛡️ 0.10.1: styles.css 1070 `label span { font-weight: bold }` is UNLAYERED, (0,0,2); this class (0,1,0)
+     wins, so the text keeps the label's 600 instead of rendering 700. */
+  font-weight: inherit;
+  word-spacing: normal; /* ↔️ 0.10.1 */
+}
+
+/* 🛡️ 0.10.1: the required "*" and the optional suffix are <span>s inside the <label> too */
+.requiredMark,
+.optionalLabel {
+  letter-spacing: normal;
+  word-spacing: normal; /* ↔️ 0.10.1 */
 }
 
 /* ✱ Required asterisk in error colour (aria-hidden) */
@@ -180,6 +209,17 @@
   font-weight: 400;
   line-height: 20px;
   box-sizing: border-box;
+  /* 🛡️ 0.10.1: typography.css 212-218 (`input, label, textarea`, @layer base) adds 1.4px tracking, and
+     230-234 gives input[type="password"] 4px, which also stretches an empty password placeholder.
+     Neither was declared here in 0.10.0, so both leaked. `normal` keeps password dots evenly spaced. */
+  letter-spacing: normal;
+  word-spacing: normal; /* ↔️ 0.10.1: pinned so typed values never inherit wider word gaps */
+}
+
+/* 💬 placeholder: same tracking as the value (it inherits, pinned here so a theme rule can't stretch it) */
+.input::placeholder {
+  letter-spacing: normal;
+  word-spacing: normal; /* 💬 0.10.1: placeholder gaps match the typed value */
 }
 
 .withLeading .input {
@@ -308,6 +348,10 @@
   font-weight: 400;
   line-height: 18px;
   margin: 0;
+  /* 🛡️ 0.10.1: helper / error text is a <div>, so no element rule hits it, but it inherits letter-spacing
+     from a wrapping form: typography.css 196-199 gives form.AbForm / form[data-ab-part="form"] 1.2px. */
+  letter-spacing: normal;
+  word-spacing: normal; /* ↔️ 0.10.1: helper + error text inherit from the body too */
 }
 
 .helperMessage {
@@ -332,6 +376,7 @@
   flex: 1 1 0%;
   min-width: 0;
   overflow-wrap: break-word;
+  word-spacing: normal; /* ↔️ 0.10.1 */
 }
 
 /* 🖱️ Hover rules strictly gated under @media (hover: hover); disabled & error do not change */

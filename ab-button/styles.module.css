@@ -54,6 +54,20 @@
   border: none;
   background: transparent;
   color: inherit;
+  /* 🛡️ 0.10.1: ab-nextjs-theme typography.css 236-243 (@layer base) styles `button[type="submit"]` with
+     text-transform: capitalize, font-weight: bold and font-size: 18px. The font-size never showed, because
+     the size rules below declare their own, but no AbButton rule declared text-transform, so a submit
+     button read "Create Account". Outlined and secondary set no font-weight either, so their submit
+     buttons also turned bold. Pin both to the type="button" look; variants that set their own weight
+     (.isFilled bold, shape="rounded" 650, size="lg" 600) are more specific or later and keep it. */
+  /* ↔️ 0.10.1: native <button>s already get word-spacing: normal from the theme (typography.css 183-188),
+     but link mode (href) renders an <a> or a <span>, which inherited word-spacing: 1.5px from the body
+     below 460px (typography.css 115-120) and letter-spacing from the body (0.2px) or an Ab form (1.2px).
+     Pin both so every rendering of AbButton has the same natural spacing. */
+  word-spacing: normal; /* ↔️ */
+  letter-spacing: normal; /* 🔤 */
+  text-transform: none; /* 🔡 */
+  font-weight: 400; /* 🔤 the UA / type="button" weight */
 }
 
 .abButtonRounded {

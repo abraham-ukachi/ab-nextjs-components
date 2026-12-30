@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.10.1](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.10.0...v0.10.1) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* ✏️ **`AbTextField` theme typography leaks.** Reset the global `ab-nextjs-theme` rules that leaked into the field: labels no longer pick up 1.4px tracking, `capitalize`, the 0.68 inactive opacity, `nowrap` + ellipsis clipping or `user-select: none`; the label text keeps weight 600 instead of the theme's `label span` bold; inputs (text, password hidden, password revealed) and their placeholders keep `letter-spacing: normal` instead of 1.4px / 4px; helper and error text no longer inherit the 1.2px tracking of `form[data-ab-part="form"]`.
+* ☑️ **`AbCheckbox` theme typography leaks.** The `<label>` row no longer capitalizes ("I Agree To The…"), fades, or clips its text on one line, so legal labels wrap and both links stay visible at 390px. The visually-hidden native input resets the theme's input tracking.
+* 📐 **`AbCheckbox` coarse-pointer indent.** Removed the 12px inline-start padding of the coarse row (`12px 8px 12px 12px` → `12px 0`), so the 20px box lines up with the text-field left edge on touch screens, as in the approved auth mock. The row stays a ≥ 44×44px target. The coarse error row indent goes back to 32px to stay aligned with the label.
+* 🔘 **`AbButton` submit leak.** `htmlType="submit"` buttons no longer get the theme's `capitalize` ("Create Account"), and outlined / secondary submit buttons no longer turn bold, so a submit button matches the same button with `type="button"` in every variant and size.
+* ↔️ **Inherited word-spacing on narrow screens.** Below 460px, the `body, p` rule in `ab-nextjs-theme` sets `word-spacing: 1.5px`, which the form text inherited. `AbTextField` (label, input, placeholder, helper and error text) and `AbCheckbox` (row, label, description, links and error text) now use `word-spacing: normal`. `AbButton` gets the same reset for its link mode. `AbCheckbox` error text and `AbButton` link mode also no longer inherit the body's or an Ab form's letter-spacing. Native `AbButton` buttons were already unaffected.
+
+### Notes
+
+* 🧪 **Tests:** added `__tests__/form-theme-leak-0.10.1.visual.test.ts` and `scripts/build-form-theme-fixture.mjs`, which load the real installed `ab-nextjs-theme` CSS before and after the component CSS in headless Chrome (light and dark, 390px coarse and 1280px fine) and assert computed styles (including word-spacing), legal-link visibility, checkbox/field alignment and submit-vs-button parity.
+
 ## [0.10.0](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.9.0...v0.10.0) (2026-12-26)
 
 ### ✨ Features

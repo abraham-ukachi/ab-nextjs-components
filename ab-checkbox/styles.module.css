@@ -91,6 +91,22 @@
   box-sizing: border-box;
   cursor: pointer;
   user-select: none;
+  /* 🛡️ 0.10.1: the row IS a <label>, so the theme's global label typography lands on it and inherits into
+     the text and links. typography.css 212-230 (@layer base): 16px/28px, 1.4px tracking, capitalize,
+     inactive-opacity fade, nowrap + overflow hidden + ellipsis, width 100%. 0.10.0 only reset the positioning
+     (styles.css 1059), and never declared these, so they leaked: "I Agree To The …" on one clipped line,
+     with the Privacy Policy link cut off at 390px. Declare them so the row matches the spec. */
+  letter-spacing: normal; /* 🔤 */
+  text-transform: none; /* 🔡 keep the authored case */
+  opacity: initial; /* 💯 = 1, not the theme fade; disabled uses solid muted colours */
+  white-space: normal; /* ↩️ legal labels wrap so both links stay visible */
+  overflow: visible; /* 👀 */
+  text-overflow: clip; /* 🚫 no ellipsis */
+  width: 100%; /* 📐 full-width hit row (same as the theme, now owned here) */
+  /* ↔️ 0.10.1: below 460px, ab-nextjs-theme typography.css 115-120 (@layer base) sets
+     `body, p { word-spacing: 1.5px; letter-spacing: 0.2px }`. Both are inherited by labels and text, which
+     made word gaps wider and wrapped legal links earlier. From 460px (line 317) the theme sets normal. */
+  word-spacing: normal; /* ↔️ natural gaps, so legal labels wrap as designed */
 }
 
 /* 📐 Standalone checkbox (no visible text): centred hit area */
@@ -112,6 +128,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+  letter-spacing: normal; /* 🛡️ 0.10.1: typography.css 212-218 tracks every <input> by 1.4px */
 }
 
 /* 📦 20x20 visual box: 5px radius, 1.5px solid border, aligned to first label line */
@@ -185,6 +202,7 @@
   line-height: 20px;
   color: var(--ab-p7-text);
   overflow-wrap: break-word;
+  word-spacing: normal; /* ↔️ 0.10.1 */
 }
 
 .description {
@@ -193,6 +211,14 @@
   line-height: 18px;
   color: var(--ab-p7-muted);
   overflow-wrap: break-word;
+  word-spacing: normal; /* ↔️ 0.10.1 */
+}
+
+/* 🔗 0.10.1: links inside a checkbox (legal links, or links in a description or error) keep natural word
+   spacing of their own, whatever the row inherits. No colour or decoration change: consumers style those. */
+.root a {
+  word-spacing: normal;
+  letter-spacing: normal;
 }
 
 /* 🛑 Error state: unchecked error border; checked/indeterminate error fill + on-accent mark */
@@ -217,6 +243,10 @@
   font-weight: 400;
   line-height: 18px;
   color: var(--ab-p7-error);
+  word-spacing: normal; /* ↔️ 0.10.1: not the body's 1.5px below 460px */
+  /* 🔤 0.10.1: the error row is outside the <label>, so it inherited 1.2px tracking from
+     form.AbForm / form[data-ab-part="form"] (typography.css 196-199) or 0.2px from the body */
+  letter-spacing: normal;
 }
 
 .standalone .errorRow {
@@ -237,6 +267,7 @@
   flex: 1 1 0%;
   min-width: 0;
   overflow-wrap: break-word;
+  word-spacing: normal; /* ↔️ 0.10.1 */
 }
 
 /* 🚫 Disabled state (solid colours, no opacity; takes visual precedence over error) */
@@ -277,12 +308,15 @@
   }
 }
 
-/* 📱 Coarse pointers: entire row >= 44x44px with 12px 8px 12px 12px padding */
+/* 📱 Coarse pointers: entire row >= 44x44px. 0.10.1: no inline-start padding. The 0.10.0 padding
+   12px 8px 12px 12px pushed the 20px box 12px in from the fields' left edge on touch screens, while the
+   approved auth mock aligns the box with the field edge. The row is full width, so dropping the side
+   padding keeps the >= 44x44px hit area (height comes from min-height + 12px block padding). */
 @media (any-pointer: coarse) {
   .row {
     min-height: 44px;
     min-width: 44px;
-    padding: 12px 8px 12px 12px;
+    padding: 12px 0;
   }
 
   .standalone .row {
@@ -290,7 +324,7 @@
   }
 
   .errorRow {
-    padding-inline-start: 44px;
+    padding-inline-start: 32px; /* 📐 0.10.1: box now starts at the row edge, so 20px box + 12px gap = 32px */
   }
 
   .standalone .errorRow {
