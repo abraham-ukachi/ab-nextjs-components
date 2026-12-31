@@ -47,6 +47,7 @@ import { pathToFileURL } from 'node:url'
 
 // 🛡️ 0.10.2: happy-dom cannot lay out a header, so these tests use headless Chrome and the real theme CSS.
 //    AB_APP_BAR_SRC renders another checkout (for example 0.10.1) to show that the regression tests catch the bug.
+//    AB_APP_BAR_TEXT=wide or narrow runs every test with wider or narrower letter spacing, without needing specific fonts.
 
 // 🔎 find Chrome / Chromium; no browser → the suite skips, as with the other visual tests
 const findChrome = (): string | undefined => {
@@ -60,7 +61,7 @@ const findChrome = (): string | undefined => {
 const chrome = findChrome()
 
 // ⚙️ options sent to the page for one measurement
-interface Options { key: string; min?: string; deficit?: number; rtl?: boolean }
+interface Options { key: string; min?: string; deficit?: number; rtl?: boolean; text?: 'wide' | 'narrow' }
 // 📏 everything the test asserts about one rendered header
 interface Report {
   search: number; slot: number; slotFlex: string; slotMin: string; searchMin: string;
@@ -68,12 +69,24 @@ interface Report {
   action: number; actionText: number; actionFlex: string; actionWhite: string; actionsWrap: string; actionsFlex: string;
   margin: number; overlaps: number; page: number; coarse: boolean; hitHeight: string; hitWidth: string;
   labelOverflow: string; focus: boolean; outline: string; order: string[]; brand: number; nav: number;
+  deficit: number | null; contentExcess: number; actionLines: number;
 }
 
 // 🧮 runs inside Chrome: mount one header, optionally create an exact shortage of space, then measure it
 function probe(o: Options): string {
   const w = window as unknown as { CASES: Record<string, string> }
+  document.getElementById('root')!.style.overflowX = '' // ↩️ clear containment from the previous case
   document.getElementById('root')!.innerHTML = w.CASES[o.key] // 🧱 fresh markup for every case
+  // 🔤 optional text-width override works with any installed font; default runs keep the real typography
+  document.getElementById('ab-test-text')?.remove()
+  if (o.text) {
+    const style = document.createElement('style')
+    style.id = 'ab-test-text'
+    style.textContent = o.text === 'wide'
+      ? '* , *::before, *::after { letter-spacing: 3px !important; word-spacing: 6px !important; }'
+      : '* , *::before, *::after { letter-spacing: -0.5px !important; word-spacing: -1px !important; }'
+    document.head.append(style)
+  }
   document.documentElement.dir = o.rtl ? 'rtl' : 'ltr' // ↔️ writing direction
   const bar = document.querySelector<HTMLElement>('.AbAppBar')!
   if (!bar) {
@@ -87,7 +100,8 @@ function probe(o: Options): string {
   const search = slot.querySelector<HTMLElement>('.AbSearchTrigger')!
   const action = bar.querySelector<HTMLElement>('#action')!
   const actions = action.parentElement!.closest<HTMLElement>('div')!
-  if (o.deficit !== undefined) {
+  let deficit: number | null = null // 📐 actual difference between natural content and available header space
+  if (!bar.matches('[data-density="comfortable"]') && window.innerWidth >= 768) {
     // 📐 measure every item at its natural width, then restore the stylesheet's layout
     const items = Array.from(bar.children).filter(visible) as HTMLElement[]
     const saved = items.map((e) => e.style.cssText)
@@ -95,12 +109,25 @@ function probe(o: Options): string {
     const bs = getComputedStyle(bar)
     const total = items.reduce((sum, e) => sum + e.getBoundingClientRect().width, 0) + (parseFloat(bs.columnGap) || 0) * (items.length - 1)
     const available = bar.getBoundingClientRect().width - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight)
+    // 📦 difference between the outer border box and the content box; the component uses border-box
+    const padding = parseFloat(bs.paddingLeft) + parseFloat(bs.paddingRight)
+    const borders = (parseFloat(bs.borderLeftWidth) || 0) + (parseFloat(bs.borderRightWidth) || 0)
     items.forEach((e, i) => { e.style.cssText = saved[i] }) // ↩️ restore
-    // 🎛️ the first action acts as a spacer so the result does not depend on the machine's fonts
-    const spacer = bar.querySelector<HTMLElement>('#leading-action')!
-    const next = 36 + available - total + o.deficit
-    if (next < 0) throw new Error('Fixture cannot create the requested shortage: ' + next)
-    spacer.style.width = next + 'px' // 📏 positive deficit = missing space; negative = spare space
+
+    // 🎛️ size the fixture's header from the text actually rendered on this machine.
+    //    The viewport stays at the requested width, so every media-query breakpoint is still tested.
+    //    positive deficit = missing space; negative = spare space. The spacer keeps its original 36px.
+    if (o.deficit !== undefined || total > available) {
+      const requested = o.deficit ?? 0 // 😊 normal-width checks only grow the header when the content needs room
+      bar.style.width = (bs.boxSizing === 'border-box' ? total - requested + padding + borders : total - requested) + 'px'
+      bar.style.maxWidth = 'none' // ↔️ allow a wide font to need more space than the viewport
+      // 📦 a header wider than the viewport is contained by the fixture; content escaping the header is measured below
+      if (bar.getBoundingClientRect().width > document.documentElement.clientWidth) {
+        document.getElementById('root')!.style.overflowX = 'clip'
+      }
+    }
+    const finalStyle = getComputedStyle(bar)
+    deficit = total - (bar.getBoundingClientRect().width - parseFloat(finalStyle.paddingLeft) - parseFloat(finalStyle.paddingRight))
   }
   const br = bar.getBoundingClientRect()
   const sr = search.getBoundingClientRect()
@@ -116,6 +143,23 @@ function probe(o: Options): string {
     const a = items[i - 1].getBoundingClientRect(), b = items[i].getBoundingClientRect()
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5) overlaps++
   }
+  // 🚧 detect header items escaping either edge of the actual header, including when the fixture contains a wide header
+  let contentExcess = 0
+  for (const e of items) {
+    const r = e.getBoundingClientRect()
+    const style = getComputedStyle(bar)
+    const left = br.left + (parseFloat(style.borderLeftWidth) || 0) + parseFloat(style.paddingLeft)
+    const right = br.right - (parseFloat(style.borderRightWidth) || 0) - parseFloat(style.paddingRight)
+    contentExcess = Math.max(contentExcess, left - r.left, r.right - right)
+  }
+  // 🚧 include nested elements, because a direct child could itself contain overflowing content
+  for (const e of Array.from(bar.querySelectorAll<HTMLElement>('a, button'))) {
+    if (!visible(e)) continue
+    const r = e.getBoundingClientRect()
+    if (r.width <= 1 || r.height <= 1) continue // 🙈 ignore visually hidden controls
+    contentExcess = Math.max(contentExcess, br.left - r.left, r.right - br.right)
+  }
+  contentExcess = Math.max(contentExcess, bar.scrollWidth - bar.clientWidth)
   search.focus() // ⌨️ keyboard focus is verified through the computed outline
   const ss = getComputedStyle(search)
   const label = search.querySelector<HTMLElement>('[data-ab-part="search-label"]')!
@@ -134,6 +178,8 @@ function probe(o: Options): string {
     labelOverflow: getComputedStyle(label).textOverflow,
     focus: document.activeElement === search, outline: ss.outlineStyle + ' ' + ss.outlineWidth,
     order: Array.from(document.querySelectorAll<HTMLElement>('link[data-sheet]')).map((l) => l.dataset.sheet!),
+    deficit, contentExcess,
+    actionLines: new Set(textRects.filter((r) => r.height > 0).map((r) => Math.round(r.top))).size, // 🔤 number of rendered lines in the action label
     brand: bar.querySelector('[data-ab-part="app-bar-brand"]')!.getBoundingClientRect().width,
     nav: visible(nav) ? nav.getBoundingClientRect().width : 0,
   })
@@ -175,7 +221,8 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
     await p.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false }) // 🖥️ viewport
     await p.evaluate('document.documentElement.getBoundingClientRect().width') // 📐 force layout after resizing
     if (coarse) await new Promise((r) => setTimeout(r, 100)) // 👆 touch emulation can apply slightly later
-    return JSON.parse(await p.evaluate('(' + probe.toString() + ')(' + JSON.stringify(o) + ')') as string) as Report
+    const text = o.text ?? (process.env.AB_APP_BAR_TEXT as Options['text'] | undefined) // 🔤 optional wide or narrow text for the whole suite
+    return JSON.parse(await p.evaluate('(' + probe.toString() + ')(' + JSON.stringify({ ...o, text: text || undefined }) + ')') as string) as Report
   }
 
   // ✅ every action remains complete, on one line, and clear of its neighbours
@@ -185,7 +232,14 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
     expect(r.actionWhite).toBe('nowrap') // 🔤 one line
     expect(r.actionsWrap).toBe('nowrap') // ↔️ one row
     expect(r.action).toBeGreaterThanOrEqual(r.actionText + 27.5) // 📦 text + 14px padding on each side
+    expect(r.actionLines).toBe(1) // 🔤 the rendered action label itself occupies one line
     expect(r.overlaps).toBe(0) // 💥 no overlapping header items
+  }
+
+  // 🎯 prove the fixture created the requested space before checking the component's response
+  const exact = (r: Report, deficit: number) => {
+    expect(r.deficit).not.toBeNull()
+    expect(r.deficit!).toBeCloseTo(deficit, 0)
   }
 
   it('loads the real theme typography', () => {
@@ -201,20 +255,24 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
           const expected = pageKey.endsWith('theme-first') ? ['theme', 'components'] : ['components', 'theme']
           // 😊 with spare space, nothing grows
           const roomy = await measure(1280, { key, min, deficit: -80 }, pageKey)
+          exact(roomy, -80)
           expect(roomy.order).toEqual(expected) // 🔀 the requested stylesheet order
           expect(roomy.search).toBeCloseTo(300, 0)
           expect(roomy.margin).toBeCloseTo(16, 0)
           expect(roomy.overlaps).toBe(0) // 😊 the wide header already fits
           // ↔️ a moderate shortage is taken entirely by the search
           const tight = await measure(1280, { key, min, deficit: 60 }, pageKey)
+          exact(tight, 60)
           expect(tight.search).toBeCloseTo(240, 0)
           expect(tight.margin).toBeCloseTo(16, 0)
           expect(tight.brand).toBeCloseTo(roomy.brand, 0) // 🏷️ brand column unchanged
           expect(tight.nav).toBeCloseTo(roomy.nav, 0) // 🧭 navigation unchanged
           expect(tight.page).toBe(0) // 📄 no horizontal page scroll
+          expect(tight.contentExcess).toBeLessThanOrEqual(0.5) // 🚧 no item escapes the header either (subpixel rounding only)
           intact(tight)
           // 🛑 a larger shortage stops at 200px; the actions still keep their size
           const floor = await measure(1180, { key, min, deficit: 160 }, pageKey)
+          exact(floor, 160)
           expect(floor.search).toBeCloseTo(200, 0)
           expect(floor.slot).toBeCloseTo(200, 0)
           expect(floor.action).toBeCloseTo(roomy.action, 0)
@@ -238,6 +296,7 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
 
     it(lang + ': 768px enables desktop search shrinking', async () => {
       const r = await measure(768, { key: lang + '-compact-direct', deficit: 60 })
+      exact(r, 60)
       expect(r.slotFlex.startsWith('0 1 ')).toBe(true) // 🔎 shrinks, never grows
       expect(r.slotMin).toBe('200px')
       expect(r.search).toBeCloseTo(240, 0)
@@ -258,10 +317,12 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
     it(lang + ': honours custom minimums in RTL', async () => {
       for (const min of ['180px', '240px']) {
         const r = await measure(1280, { key: lang + '-compact-wrapped', min, deficit: 180, rtl: true })
+        exact(r, 180)
         expect(r.search).toBeCloseTo(parseFloat(min), 0) // 📏 both lower and higher consumer values
         expect(r.slotMin).toBe(min)
       }
       const r = await measure(1280, { key: lang + '-compact-wrapped', deficit: 50, rtl: true })
+      exact(r, 50)
       expect(r.search).toBeCloseTo(250, 0)
       expect(r.margin).toBeCloseTo(22, 0) // ↔️ existing physical left padding is 22px
       intact(r)
@@ -285,6 +346,26 @@ describe.skipIf(!chrome)('🔎 0.10.2: AbAppBar search shrinks before the traili
     expect(focused.width).toBe('2px')
     expect(r.slotOverflow).toBe('visible') // ♿ the slot does not clip the ring or touch area
   }, 30_000)
+
+  // 🔤 always repeat the shrinking checks with wider and narrower text, using the machine's own fonts
+  for (const text of ['wide', 'narrow'] as const) for (const lang of ['fr', 'ru']) {
+    it(lang + ': search and actions adapt to ' + text + ' text', async () => {
+      const key = lang + '-compact-wrapped'
+      const roomy = await measure(1280, { key, deficit: -80, text })
+      exact(roomy, -80)
+      expect(roomy.search).toBeCloseTo(300, 0) // 😊 spare space does not enlarge search
+      expect(roomy.margin).toBeCloseTo(16, 0)
+      const tight = await measure(1280, { key, deficit: 60, text })
+      exact(tight, 60)
+      expect(tight.search).toBeCloseTo(240, 0) // 🔎 search absorbs the shortage
+      expect(tight.margin).toBeCloseTo(16, 0)
+      expect(tight.brand).toBeCloseTo(roomy.brand, 0)
+      expect(tight.nav).toBeCloseTo(roomy.nav, 0)
+      expect(tight.page).toBe(0)
+      expect(tight.contentExcess).toBeLessThanOrEqual(0.5)
+      intact(tight)
+    }, 30_000)
+  }
 
   it('leaves the standalone search trigger and the comfortable bar unchanged', async () => {
     const standalone = await measure(1280, { key: 'standalone' })
