@@ -1,6 +1,6 @@
 {
   "name": "ab-nextjs-components",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "description": "🚀 A lightweight collection of server & client React components created by Abraham Ukachi, and optimized for Next.js applications 😎.",
   "type": "module",
   "main": "index.ts",
@@ -54,6 +54,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "ab-nextjs-animations": "^0.2.5",
+    "ab-nextjs-core": "0.2.5",
     "ab-nextjs-hooks": "^0.2.0",
     "ab-nextjs-icons": "^0.3.1",
     "ab-nextjs-theme": "^0.3.9",

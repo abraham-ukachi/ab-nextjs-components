@@ -17,4 +17,7 @@ minimumReleaseAgeStrict: true
 # 🧹 0.8.3 (Dec 5 2026): icons 0.3.1 is > 1 day old (expired 2026-12-04T00:07:44Z), so the list is empty again
 # 🧹 0.9.0 (Dec 21 2026): theme 0.3.12 is > 1 day old (expired 2026-12-17T23:15:02Z), so its exemption is gone
 # 🧹 0.10.0 (Dec 26 2026): hooks 0.2.0 is > 1 day old (expired 2026-12-22T00:37:46Z), so the list is empty again
-minimumReleaseAgeExclude: []
+# 🆕 0.10.3: fresh core 0.2.5 (sidebar tests), expires 24h after publish (see ALLOWED_EXCLUDES)
+minimumReleaseAgeExclude:
+  # TODO(remove after 2027-01-01T10:52:07.647Z / Jan 1 11:52:07 Paris): ab-nextjs-core 0.2.5 published 2026-12-31T10:52:07.647Z
+  - ab-nextjs-core@0.2.5

@@ -48,6 +48,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 0; /* 🎯 remove the text line box, which placed the icon too low in small themed buttons */
   width: fit-content;
   height: fit-content;
   padding: 0.5rem;

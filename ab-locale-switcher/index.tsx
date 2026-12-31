@@ -243,7 +243,7 @@ function AbLocaleSwitcherPopover(props: AbLocaleSwitcherProps) {
         onClick={() => { if (!open) setMode(resolveAbPresentation(presentation)); setOpen((o) => !o); }} // 🖱️ (`auto` picks menu / drawer now)
         onKeyDown={onTriggerKey} // ⌨️
       >
-        <span aria-hidden="true">{icon ?? <AbIcon name="language" size={20} />}</span>
+        <span aria-hidden="true" className={styles.triggerIcon}>{icon ?? <AbIcon name="language" size={20} />}</span>
         {variant === 'menu' ? <span lang={current}>{active?.label ?? current}</span> : null /* 🗣️ endonym */}
       </button>
       {/* 📜 menu */}
@@ -303,7 +303,7 @@ function AbLocaleSwitcherPopover(props: AbLocaleSwitcherProps) {
       {getHref ? (
         <details className={styles.noJs} data-ab-part="locale-switcher-nojs">
           <summary className={styles.trigger} aria-label={`${label}: ${active?.label ?? current}`}>
-            <span aria-hidden="true">{icon ?? <AbIcon name="language" size={20} />}</span>
+            <span aria-hidden="true" className={styles.triggerIcon}>{icon ?? <AbIcon name="language" size={20} />}</span>
             <span lang={current}>{active?.label ?? current}</span>
           </summary>
           <ul className={styles.noJsList}>

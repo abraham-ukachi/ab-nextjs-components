@@ -120,7 +120,7 @@ const AbSidebar = (props: AbSidebarProps): ReactElement => {
   // 👤 0.2.1: the profile button joins any custom footer (label from `labels.profile`)
   const profileButton = props.profile ? <AbSidebarProfileButton label={labels?.profile ?? 'Profile and settings'} {...props.profile} collapsed={collapsed} /> : null;
   const footer = profileButton || props.footer != null ? <>{profileButton}{props.footer}</> : undefined; // 🦶
-  return <AbSidebarView props={{ ...props, collapsed, footer }} Icon={AbIcon} active={active} toggle={toggle} />;
+  return <AbSidebarView props={{ ...props, collapsed, footer }} Icon={AbIcon} active={active} toggle={toggle} outlinedToggle={outlined} />;
 };
 
 // 📦 exports

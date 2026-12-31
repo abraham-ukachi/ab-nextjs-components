@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.10.3](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.10.2...v0.10.3) (2026-12-31)
+
+### ✨ Features
+
+* 🧷 **Collapsed `AbSidebar` strip.** For the compact, rounded, outlined sidebar (`density="compact"`, `activeShape="rounded"`, `collapseButtonVariant="outlined"`) collapsed at 768px and wider: the tablet logo row shows only the `AbLogo` brand mark (25.3px, centred), and the home link is a centred 44×44px box that keeps its accessible name. The wordmark is hidden by CSS, so apps keep passing `<AbLogo wordmark>`. The version switcher is `display: none` in the collapsed header. The expand button sits in its own 56px row (12 + 32 + 12), so its centre stays at y = 88 when the sidebar opens or closes, and it gets the rail's fixed end tooltip with its own expand label. Page icons are 40×40px with 18px glyphs (including `sm` sections), centred, with 1px gaps, and the first icon starts at y = 116. Only the icon list scrolls, with its scrollbar hidden; the logo row, expand row and footer stay fixed. Keyboard focus draws a 2px outer accent ring with a 2px offset on the logo link, the expand button and the page icons. The collapsed footer container drops its horizontal padding. Needs `ab-nextjs-core` ≥ 0.2.5, which stops the collapsed rail scrolling as a whole and reserving a scrollbar gutter. Other shapes and densities, the open sidebar and the mobile drawer keep their previous layout. The expand tooltip is available on every collapsed sidebar.
+
+### 🐛 Bug Fixes
+
+* 🌐 **Locale switcher icon.** The globe icon in `AbLocaleSwitcher` is centred.
+* 🎯 **Small icon buttons.** `AbIconButton` keeps small icons centred with the theme (`line-height: 0`), without moving anything outside the icon.
+
+### Notes
+
+* 🧪 **Tests:** headless Chrome tests with the real theme and core layout CSS in `__tests__/sidebar-collapsed-0.10.3.visual.test.ts`, plus the icon-centring tests.
+* 📦 **Tests:** `ab-nextjs-core` 0.2.5 is now an exact devDependency for the sidebar tests; it is not a runtime dependency. Apps need `ab-nextjs-core` 0.2.5 alongside `ab-nextjs-components` 0.10.3.
+
 ## [0.10.2](https://github.com/abraham-ukachi/ab-nextjs-components/compare/v0.10.1...v0.10.2) (2026-12-30)
 
 ### 🐛 Bug Fixes
