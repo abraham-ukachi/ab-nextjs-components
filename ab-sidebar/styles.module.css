@@ -252,3 +252,67 @@
     transform: translate(-50%, -50%); /* 🎯 centred */
   }
 }
+
+/* ===== 🧷 0.10.3: the collapsed compact strip (sidebar-collapsed spec) =====
+ * 📐 Only the collapsed compact, rounded, outlined sidebar at ≥ 768px. Other sidebars, the open sidebar and the mobile drawer stay as they are.
+ * 📜 Core ≥ 0.2.5 clips the rail (overflow: hidden, no stable gutter); here only the icon list scrolls.
+ * 📏 The strip is 64px including its 1px right divider, so 1px left padding centres the content at x = 32.
+ *    At ≥ 1920px core removes the divider, so there is no left padding. */
+@media (min-width: 768px) {
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] {
+    height: 100%; /* 📏 bounded by the rail */
+    min-height: 0; /* 📏 let the list shrink */
+    overflow: hidden; /* 🔒 the strip itself never scrolls */
+    scrollbar-gutter: auto; /* 📏 no reserved gutter */
+    align-items: stretch; /* ↔️ children span the inner width */
+    padding: 0 0 0 1px; /* ↔️ centre on the 63px inner width */
+    box-sizing: border-box; /* 📦 */
+  }
+  /* 🏷️ tablet logo row: brand mark only, home link 44×44 */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLogo { justify-content: center; padding: 0; }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLogo > a {
+    display: flex; align-items: center; justify-content: center; /* 🎯 */
+    width: 44px; height: 44px; flex: none; /* 👆 */
+    border-radius: var(--ab-radius-row, 8px); /* 🔷 */
+  }
+  /* 🔤 hide only the word of an AbLogo wordmark lockup; the mark stays */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLogo :global(.AbLogo--wordmark) > span:last-child { display: none; }
+  /* 🏷️ the version switcher leaves the strip, and the keyboard / accessibility tree */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarHeader :global([data-ab-part='version-switcher']) { display: none; }
+  /* ⏪ expand row: 12 + 32 + 12 = 56px, same top padding as the open row so the button stays at y = 88 */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarHeader { flex: none; padding: 12px 0; justify-content: center; }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarHeader > :global(.AbBalloon) { display: inline-flex; }
+  /* 🔣 only the icon list scrolls; its scrollbar is hidden so nothing shifts the icons */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarSections {
+    flex: 1 1 auto; min-height: 0; /* 📏 */
+    overflow-x: hidden; overflow-y: auto; /* 📜 */
+    margin-top: -4px; /* ♿ 4px of focus clearance taken from the empty bottom of the expand row */
+    padding: 4px 0 16px; /* 📦 first icon still starts right after the expand row */
+    scroll-padding-block: 4px; /* ♿ */
+    align-items: center; /* ↔️ */
+    scrollbar-width: none; /* 🙈 Firefox */
+  }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarSections::-webkit-scrollbar { display: none; } /* 🙈 Chromium / WebKit */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarSection,
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarList { flex: none; align-items: center; width: 100%; }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarSections li { flex: none; }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLink { flex: none; }
+  /* 🔣 sm sections use the same 18px glyph in the collapsed strip */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLink[data-size='sm'] > .abSidebarIcon:global(.AbIcon):not([data-ab-icon-fallback='font']) { width: 18px; height: 18px; } /* 📏 SVG */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLink[data-size='sm'] > .abSidebarIcon[data-ab-icon-fallback='font'] { font-size: 18px !important; } /* 🔤 font fallback: beats the inline size */
+  /* 🎈 the rail tooltip wrapper must not shrink the 40px link */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarSections :global(.AbBalloon) { flex: none; }
+  /* ♿ outer 2px focus ring, 2px offset, only in the collapsed strip */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLogo > a:focus-visible,
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarToggle:focus-visible,
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLink:focus-visible {
+    outline: 2px solid var(--ab-color-accent, #a67c52); /* ♿ */
+    outline-offset: 2px; /* ♿ outside the control */
+  }
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarLink:focus-visible { position: relative; z-index: 1; } /* 🔝 above neighbours */
+  /* 🦶 footer container: no horizontal padding while collapsed, so the 44px control and its ring fit */
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] .abSidebarFooter { flex: none; padding: 8px 0 12px; }
+}
+@media (min-width: 1920px) {
+  .abSidebar[data-density='compact'][data-collapsed='true'][data-active-shape='rounded'][data-collapse-button-variant='outlined'] { padding-left: 0; } /* ↔️ no divider, centre on the strip */
+}

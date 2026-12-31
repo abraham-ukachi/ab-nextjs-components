@@ -146,11 +146,12 @@ export function toAbSidebarSections(sections?: AbSidebarSection[], links?: AbSid
 }
 
 /** 🖼️ Render-only sidebar used by both twins. `active` decides the current item; `toggle` is the client's button. */
-export function AbSidebarView({ props, Icon, active, toggle }: {
+export function AbSidebarView({ props, Icon, active, toggle, outlinedToggle = false }: {
   props: AbSidebarBaseProps;
   Icon: AbSidebarIconComponent;
   active: (href: string, legacyValue?: string, item?: AbSidebarItem) => boolean; // 🥇 0.8.4: `item` = one winner per href
   toggle?: ReactNode;
+  outlinedToggle?: boolean; // 🧷 0.10.3: outlined collapse button (selects the collapsed strip layout)
 }): ReactElement {
   const { className, id = 'ab-sidebar-list', sections, collapsed = false, header, labels, type = 'customer', links, brandHref = '/', brandLabel = 'abElements', density = 'comfortable', activeShape = 'pill', badgeVariant = 'chip' } = props;
   const compact = density === 'compact'; // 📏 P8
@@ -231,6 +232,7 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
       className={clsx('AbSidebar', styles.abSidebar, className)} // 🏷️
       data-density={compact ? 'compact' : undefined} // 📏 P8
       data-active-shape={activeShape === 'rounded' ? 'rounded' : undefined} // 🔷 P8
+      data-collapse-button-variant={outlinedToggle ? 'outlined' : undefined} // 🧷 0.10.3
       data-badge={badgeVariant === 'text' ? 'text' : undefined} // 🏷️ P8
       aria-label={labels?.nav ?? 'Sidebar'} // ♿
     >
@@ -238,7 +240,8 @@ export function AbSidebarView({ props, Icon, active, toggle }: {
       {/* 🏷️ header slot, or the legacy brand link */}
       <div className={styles.abSidebarHeader}>
         {header ?? (links?.length && !sections?.length ? <Link href={brandHref} className={styles.abSidebarBrand}>{brandLabel}</Link> : null)}
-        {toggle}
+        {/* 🎈 0.10.3: the collapsed expand button gets the rail's fixed end tooltip, named by its own label */}
+        {collapsed && toggle ? <AbBalloon title={labels?.expand ?? 'Expand sidebar'} placement="end" strategy="fixed">{toggle}</AbBalloon> : toggle}
       </div>
       <div id={id} className={styles.abSidebarSections}>
         {groups.map((g) => (
