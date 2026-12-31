@@ -58,6 +58,13 @@
   font: inherit; /* 🔤 */
   cursor: pointer; /* 👆 */
 }
+/* 🌐 0.10.3: centre the default or custom icon in the interactive and no-JS triggers.
+ *    Previously this inline span was a line box, and the icon sat on its baseline, 2px too high. */
+.triggerIcon {
+  display: inline-flex; /* 📐 remove the text baseline from the icon wrapper */
+  align-items: center; /* ↕️ centre the icon vertically inside the wrapper */
+}
+
 .withText {
   padding: 0 0.75rem; /* 🧱 room for the endonym */
 }
