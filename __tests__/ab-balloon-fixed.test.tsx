@@ -72,7 +72,7 @@ describe('📌 AbBalloon strategy="fixed" (collapsed rail tooltips never clipped
   it('the collapsed sidebar rail items and the profile button use it', () => {
     render(<AbSidebar collapsed sections={[{ id: 'a', items: [{ href: '/', icon: 'home', label: 'Home' }] }]} profile={{ user: null, theme: 'light', onThemeChange: () => {}, locales: [], locale: 'en', onLocaleChange: () => {} }} />)
     const all = Array.from(document.querySelectorAll('[data-ab-part="balloon"]')) // 🎈
-    expect(all.length).toBe(2) // 🏠 + 👤
+    expect(all.length).toBe(3) // 🏠 + 👤 + 0.10.3 the collapsed expand button
     expect(all.every((b) => b.getAttribute('data-strategy') === 'fixed')).toBe(true) // 📌
   })
 })
